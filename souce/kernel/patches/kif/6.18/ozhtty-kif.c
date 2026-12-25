@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * ozhtty-kif: kernel translation hook (core side)
+ *
+ * Design (see ozhtty technical document, section 4.2):
+ *   - printk ring buffer always stores the original English text;
+ *     translation applies only at the last hop before a physical
+ *     vt/fbcon console renders a record.
+ *   - Serial consoles, netconsole, extended (kmsg/msgid) consoles and
+ *     panic/oops output are never translated.  The panic guard lives at
+ *     the call sites in printk.c / nbcon.c, where the context is known.
+ *   - The nbcon atomic path is skipped (interrupt context, doc 5.2);
+ *     the legacy path is translated in both contexts on purpose: the
+ *     lookup is a lockless, allocation-free table read, which is
+ *     atomic-safe, and early-boot messages otherwise would never be
+ *     translated (stage-1 goal: Chinese boot output).
+ *   - All heavy logic (hash table, UTF-8 validation, fallback) lives in
+ *     the loadable module; this file only owns the registration state,
+ *     the language switch and the stable hook ABI.
+ *
+ * Boot parameter: ozhtty.lang=zh_CN   (any "zh*" activates translation)
+ * Runtime switch:  /proc/sys/kernel/ozhtty_lang   (0 = off, 1 = on)
+ */
+#include <linux/console.h>
+#include <linux/export.h>
+#include <linux/init.h>
+#include <linux/rcupdate.h>
+#include <linux/string.h>
+#include <linux/sysctl.h>
+
+#include <linux/ozhtty-kif.h>
+
+static bool ozhtty_kif_lang_active;
+
+static struct ozhtty_kif_ops __rcu *ozhtty_kif_ops;
+
+int ozhtty_kif_register(const struct ozhtty_kif_ops *ops)
+{
+	if (!ops || !ops->translate)
+		return -EINVAL;
+
+	rcu_assign_pointer(ozhtty_kif_ops, ops);
+	return 0;
+}
+EXPORT_SYMBOL_GPL(ozhtty_kif_register);
+
+void ozhtty_kif_unregister(const struct ozhtty_kif_ops *ops)
+{
+	rcu_assign_pointer(ozhtty_kif_ops, NULL);
+	synchronize_rcu();
+}
+EXPORT_SYMBOL_GPL(ozhtty_kif_unregister);
+
+static bool ozhtty_console_is_vt(const struct console *con)
+{
+	return con->device == vt_console_device;
+}
+
+void ozhtty_kif_console_translate(char *buf, size_t cap, size_t *len,
+				  const struct console *con)
+{
+	const struct ozhtty_kif_ops *ops;
+
+	if (!ozhtty_kif_lang_active || *len == 0)
+		return;
+
+	if (!ozhtty_console_is_vt(con))
+		return;
+
+	/* RCU-protected lockless read; see file comment for atomic safety. */
+	ops = rcu_dereference_raw(ozhtty_kif_ops);
+	if (!ops || !ops->translate)
+		return;
+
+	*len = ops->translate(buf, *len, cap);
+}
+
+static int __init ozhtty_kif_lang_setup(char *s)
+{
+	/* Any "zh*" language code activates Chinese output. */
+	ozhtty_kif_lang_active = !strncmp(s, "zh", 2);
+	return 0;
+}
+__setup("ozhtty.lang=", ozhtty_kif_lang_setup);
+
+static const struct ctl_table ozhtty_kif_sysctl[] = {
+	{
+		.procname	= "ozhtty_lang",
+		.data		= &ozhtty_kif_lang_active,
+		.maxlen		= sizeof(int),
+		.mode		= 0644,
+		.proc_handler	= proc_dointvec,
+	},
+};
+
+static int __init ozhtty_kif_init(void)
+{
+	register_sysctl_init("kernel", ozhtty_kif_sysctl);
+	return 0;
+}
+core_initcall(ozhtty_kif_init);

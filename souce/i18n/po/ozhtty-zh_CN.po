@@ -1,0 +1,31 @@
+# ozhtty console translation table — zh_CN
+# Keyed by the original English string (technical document 4.2.1).
+# Validation: python3 ../tools/check-placeholders.py ozhtty-zh_CN.po
+#
+# Status: TEMPLATE — entries below are stage-1 seeds pending terminology
+# review (document ch. 12).  Do NOT ship without check-placeholders.py.
+msgid ""
+msgstr ""
+"Project-Id-Version: ozhtty-i18n 0.1\n"
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. Placeholder validation is enforced at build time; %1$s style numbered
+#. specifiers are permitted for argument reordering.
+msgid "Booting the kernel.\n"
+msgstr "正在启动内核。\n"
+
+msgid "Run /sbin/init as init process\n"
+msgstr "以 init 进程运行 /sbin/init\n"
+
+msgid "Freeing unused kernel image memory\n"
+msgstr "释放未使用的内核镜像内存\n"
+
+msgid "Write protecting the kernel read-only data:\n"
+msgstr "对内核只读数据启动写保护：\n"
+
+msgid "Memory: %luK/%luK available (%luK kernel code, %luK rwdata, %luK rodata, %luK init, %luK bss, %luK reserved, %luK cma-reserved)\n"
+msgstr "内存：%1$luK/%2$luK 可用（内核代码 %3$luK，读写数据 %4$luK，只读数据 %5$luK，init %6$luK，bss %7$luK，保留 %8$luK，CMA 保留 %9$luK）\n"
+
+msgid "Ready.\n"
+msgstr "就绪。\n"
