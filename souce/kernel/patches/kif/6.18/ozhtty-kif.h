@@ -15,6 +15,10 @@
 #include <linux/types.h>
 
 struct console;
+struct tty_driver;
+
+/* Exported by drivers/tty/vt/vt.c: identifies the physical vt/fbcon console. */
+extern struct tty_driver *vt_console_device(struct console *c, int *index);
 
 /*
  * Translation callback supplied by the ozhtty_i18n module.

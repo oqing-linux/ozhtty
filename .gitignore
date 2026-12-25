@@ -18,3 +18,12 @@ build/
 *.ko
 *.orig
 *.rej
+
+# 内核模块树外构建产物
+*.mod
+*.mod.c
+*.mod.o
+modules.order
+Module.symvers
+.*.cmd
+.*.d

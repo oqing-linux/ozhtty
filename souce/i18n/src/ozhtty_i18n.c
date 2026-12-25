@@ -42,14 +42,25 @@ static const struct {
  */
 static size_t ozhtty_translate(char *buf, size_t len, size_t cap)
 {
-	const char *p = buf;
+	char *line = buf;
+	size_t line_len = len;
+	char *end;
 	size_t i;
 
-	/* Skip optional "[ts] " prefix; level flags already rendered. */
-	while (len > 0 && (*p == '[' || (*p >= '0' && *p <= '9') ||
-			   *p == '.' || *p == ' ')) {
-		p++;
-		len--;
+	/*
+	 * Skip the "[  timestamp] " prefix emitted by record_print_text();
+	 * never touch the text before it (it stays in place).
+	 */
+	if (line_len > 0 && line[0] == '[') {
+		end = memchr(line, ']', line_len);
+		if (end) {
+			size_t skip = (size_t)(end - line) + 1;
+
+			while (skip < line_len && line[skip] == ' ')
+				skip++;
+			line += skip;
+			line_len -= skip;
+		}
 	}
 
 	for (i = 0; i < OZHTTY_TABLE_SIZE; i++) {
@@ -57,18 +68,19 @@ static size_t ozhtty_translate(char *buf, size_t len, size_t cap)
 		const char *zh = ozhtty_table[i].zh;
 		size_t en_len = strlen(en);
 		size_t zh_len = strlen(zh);
+		size_t head = (size_t)(line - buf);
 
-		if (len < en_len || memcmp(p, en, en_len) != 0)
+		if (line_len < en_len || memcmp(line, en, en_len) != 0)
 			continue;
 
 		/* Replacement must stay within the buffer capacity. */
-		if ((p - buf) + zh_len + (len - en_len) > cap)
+		if (head + zh_len + (line_len - en_len) > cap)
 			continue;
 
 		/* Tail after the matched English text. */
-		memmove(p + zh_len, p + en_len, len - en_len);
-		memcpy(p, zh, zh_len);
-		return (p - buf) + zh_len + (len - en_len);
+		memmove(line + zh_len, line + en_len, line_len - en_len);
+		memcpy(line, zh, zh_len);
+		return head + zh_len + (line_len - en_len);
 	}
 
 	return len;
@@ -82,7 +94,7 @@ static int __init ozhtty_i18n_init(void)
 {
 	int ret = ozhtty_kif_register(&ozhtty_ops);
 
-	pr_info("ozhtty-i18n: translation table registered (%u entries)\n",
+	pr_info("ozhtty-i18n: translation table registered (%zu entries)\n",
 		OZHTTY_TABLE_SIZE);
 	return ret;
 }
