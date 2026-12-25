@@ -27,3 +27,7 @@ modules.order
 Module.symvers
 .*.cmd
 .*.d
+
+# Python 缓存
+__pycache__/
+*.pyc

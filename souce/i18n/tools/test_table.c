@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Userspace unit test for the generated ozhtty matcher (ozhtty_i18n_table.inc).
+ *
+ * Build & run:  make -C souce/i18n/src test
+ */
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "ozhtty_i18n_table.inc"
+
+static int fails;
+static int total;
+
+static void chk(const char *name, const char *in, const char *want)
+{
+	char buf[1024];
+	size_t len = strlen(in);
+	size_t out;
+
+	memcpy(buf, in, len + 1);
+	out = ozhtty_translate(buf, len, sizeof(buf));
+	total++;
+	if (strcmp(buf, want) != 0 || out != strlen(want)) {
+		printf("FAIL %s\n  got : [%s] (len %zu)\n  want: [%s]\n",
+		       name, buf, out, want);
+		fails++;
+	} else {
+		printf("ok   %s\n", name);
+	}
+}
+
+static void chk_cap(const char *name, const char *in, size_t cap)
+{
+	char buf[1024];
+	size_t len = strlen(in);
+	size_t out;
+
+	memcpy(buf, in, len + 1);
+	out = ozhtty_translate(buf, len, cap);
+	total++;
+	/* Output must never exceed cap-1 and must stay NUL-terminated. */
+	if (out != len || strcmp(buf, in) != 0) {
+		printf("FAIL %s (cap %zu): expected unchanged fallback\n", name, cap);
+		fails++;
+	} else {
+		printf("ok   %s\n", name);
+	}
+}
+
+int main(void)
+{
+	/* --- plain literal lines --- */
+	chk("bios-map",
+	    "BIOS-provided physical RAM map:\n",
+	    "BIOS 提供的物理内存映射：\n");
+	chk("command-line", "Command line: console=ttyS0 panic=-1\n",
+	    "命令行：console=ttyS0 panic=-1\n");
+	chk("nx-active",
+	    "NX (Execute Disable) protection: active\n",
+	    "NX（执行禁用）保护：已启用\n");
+	chk("scsi-init", "SCSI subsystem initialized\n", "SCSI 子系统已初始化\n");
+
+	/* --- timestamp prefix is preserved --- */
+	chk("timestamp-prefix",
+	    "[    0.000000] SCSI subsystem initialized\n",
+	    "[    0.000000] SCSI 子系统已初始化\n");
+
+	/* --- numeric capture with length modifiers --- */
+	chk("memory-9-args",
+	    "Memory: 974036K/1048056K available (19257K kernel code, 2909K rwdata, 17780K rodata, 2840K init, 840K bss, 70252K reserved, 0K cma-reserved)\n",
+	    "内存：974036K/1048056K 可用（内核代码 19257K，读写数据 2909K，只读数据 17780K，init 2840K，bss 840K，保留 70252K，CMA 保留 0K）\n");
+	chk("pid_max",
+	    "pid_max: default: 32768 minimum: 301\n",
+	    "pid_max：默认：32768 最小值：301\n");
+	chk("mtrr",
+	    "MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs\n",
+	    "MTRR 映射：4 个条目（3 固定 + 1 可变；最大 19），由 8 个可变 MTRR 构建\n");
+	chk("usb-driver",
+	    "usbcore: registered new interface driver usbfs\n",
+	    "usbcore: 已注册新的接口驱动 usbfs\n");
+
+	/* --- %s capture and string anchoring --- */
+	chk("hugepage",
+	    "HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages\n",
+	    "HugeTLB: 已注册 2.00 MiB 页大小，预分配 0 页\n");
+	chk("cpuidle",
+	    "cpuidle: using governor menu\n",
+	    "cpuidle: 使用调节器 menu\n");
+	chk("switched-clocksource",
+	    "clocksource: Switched to clocksource tsc-early\n",
+	    "clocksource: 已切换到时钟源 tsc-early\n");
+
+	/* --- numbered reordering --- */
+	chk("hugeltb-reorder",
+	    "HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page\n",
+	    "HugeTLB: 可为一个 2.00 MiB 页释放 28 KiB vmemmap\n");
+	chk("acpi-gpe-reorder",
+	    "ACPI: Enabled 2 GPEs in block 00 to 0F\n",
+	    "ACPI: 在块 00 到 0F 中启用了 2 个 GPE\n");
+	chk("futex-reorder",
+	    "futex hash table entries: 512 (32768 bytes on 1 NUMA nodes, total 32 KiB, linear).\n",
+	    "futex 哈希表条目：512（32768 字节，共 1 个 NUMA 节点，合计 32 KiB，linear）。\n");
+
+	/* --- generic leading-placeholder template --- */
+	chk("hash-table-generic",
+	    "Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)\n",
+	    "Dentry cache 哈希表条目：131072（order: 8，1048576 字节，linear）\n");
+
+	/* --- adjacent multi-%s and numeric/hex specifiers --- */
+	chk("i8042-ps2",
+	    "i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12\n",
+	    "i8042: PNP: PS/2 控制器 [PNP0303:KBD,PNP0f13:MOU] 位于 0x60,0x64 irq 1,12\n");
+	chk("printk-console",
+	    "printk: legacy console [ttyS0] enabled\n",
+	    "printk: legacy 控制台 [ttyS0] 已启用\n");
+
+	/* --- fallback: untouched English --- */
+	chk("no-match",
+	    "Kernel panic - not syncing: VFS: Unable to mount root fs on unknown-block(0,0)\n",
+	    "Kernel panic - not syncing: VFS: Unable to mount root fs on unknown-block(0,0)\n");
+	chk("partial-no-match",
+	    "Random text 123\n", "Random text 123\n");
+	chk("mid-line-differs",
+	    "Command line: foo\n extra", "Command line: foo\n extra");
+
+	/* --- capacity guard: must fall back instead of overflowing --- */
+	chk_cap("cap-tiny", "Command line: x\n", 8);
+	chk_cap("cap-exact-fit", "SCSI subsystem initialized\n", 4);
+
+	printf("\n%d/%d checks passed\n", total - fails, total);
+	return fails ? 1 : 0;
+}

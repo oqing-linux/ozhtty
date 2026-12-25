@@ -8,65 +8,11 @@ specifier sequence is a permutation consistent with the original.
 
 Exit status 0 = all entries valid; 1 = violations found; 2 = usage error.
 """
-import re
 import sys
 from pathlib import Path
 
-# printf-style specifier:
-#   %[num$][flags][width][.precision][length]conversion
-# Kernel printk strings rely on length modifiers (%lu, %lX, %zu, %llu),
-# so they are part of the parsed specifier and of the comparison class.
-SPEC_RE = re.compile(
-    r"%(?:(\d+)\$)?([-+ #0']*)(\*|\d+)?(?:\.(\*|\d*))?"
-    r"(hh|ll|[hlLzjt])?([diouxXeEfFgGaAcspn%])"
-)
-
-# conversion classes that consume an argument, and their compatibility class
-ARG_CLASS = {
-    "d": "int", "i": "int", "u": "int", "o": "int", "x": "int", "X": "int",
-    "e": "float", "E": "float", "f": "float", "F": "float",
-    "g": "float", "G": "float", "a": "float", "A": "float",
-    "c": "char", "s": "str", "p": "ptr", "n": "ptr",
-}
-
-
-def parse_po(path):
-    """Yield (lineno, msgid, msgstr) triples from a PO file."""
-    entries, cur_id, cur_str, state = [], [], [], None
-    lineno = 0
-
-    def flush():
-        if state == "id" or state == "str":
-            entries.append((lineno, "".join(cur_id), "".join(cur_str)))
-
-    with open(path, encoding="utf-8") as fh:
-        for line in fh:
-            lineno += 1
-            line = line.strip()
-            if not line or line.startswith("#"):
-                continue
-            if line == "msgid" or line.startswith("msgid "):
-                flush()
-                cur_id, cur_str, state = [], [], "id"
-                rest = line[6:].strip()
-                if rest:
-                    cur_id.append(_unquote(rest))
-                continue
-            if line == "msgstr" or line.startswith("msgstr "):
-                rest = line[6:].strip()
-                if rest:
-                    cur_str.append(_unquote(rest))
-                state = "str"
-                continue
-            if line.startswith('"'):
-                (cur_id if state == "id" else cur_str).append(_unquote(line))
-                continue
-    flush()
-    return entries
-
-
-def _unquote(s):
-    return s.strip('"') if s.startswith('"') else ""
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ozhtty_po import SPEC_RE, ARG_CLASS, parse_po  # noqa: E402
 
 
 def spec_sequence(text):

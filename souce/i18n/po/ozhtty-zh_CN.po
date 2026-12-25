@@ -1,31 +1,412 @@
-# ozhtty console translation table — zh_CN
-# Keyed by the original English string (technical document 4.2.1).
-# Validation: python3 ../tools/check-placeholders.py ozhtty-zh_CN.po
-#
-# Status: TEMPLATE — entries below are stage-1 seeds pending terminology
-# review (document ch. 12).  Do NOT ship without check-placeholders.py.
+# ozhtty console translation table - zh_CN (stage-1, 100 entries)
+# Keyed by the original English printk format template (technical document 4.2.1).
+# Source lines refer to linux-6.18.71; examples were taken from a real
+# qemu boot log of the patched kernel (2026-12-25).
+# Validation gate: python3 ../tools/check-placeholders.py ozhtty-zh_CN.po
+# Table generator:   python3 ../tools/gen-table.py ozhtty-zh_CN.po ../src/ozhtty_i18n_table.inc
+# Terminology:       souce/docs/terminology.md
 msgid ""
 msgstr ""
 "Project-Id-Version: ozhtty-i18n 0.1\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#. Placeholder validation is enforced at build time; %1$s style numbered
-#. specifiers are permitted for argument reordering.
-msgid "Booting the kernel.\n"
-msgstr "正在启动内核。\n"
+#. src: arch/x86/kernel/setup.c:911
+msgid "Command line: %s\n"
+msgstr "命令行：%s\n"
 
-msgid "Run /sbin/init as init process\n"
-msgstr "以 init 进程运行 /sbin/init\n"
+#. src: arch/x86/kernel/e820.c:1236
+msgid "BIOS-provided physical RAM map:\n"
+msgstr "BIOS 提供的物理内存映射：\n"
 
-msgid "Freeing unused kernel image memory\n"
-msgstr "释放未使用的内核镜像内存\n"
+#. src: arch/x86/kernel/setup.c:864
+msgid "NX (Execute Disable) protection: active\n"
+msgstr "NX（执行禁用）保护：已启用\n"
 
-msgid "Write protecting the kernel read-only data:\n"
-msgstr "对内核只读数据启动写保护：\n"
+#. src: drivers/firmware/dmi_scan.c:834
+msgid "DMI: Memory slots populated: %d/%d\n"
+msgstr "DMI: 已安装内存插槽：%d/%d\n"
 
+#. src: arch/x86/kernel/cpu/mtrr/generic.c:389
+msgid "MTRR map: %u entries (%u fixed + %u variable; max %u), built from %u variable MTRRs\n"
+msgstr "MTRR 映射：%u 个条目（%u 固定 + %u 可变；最大 %u），由 %u 个可变 MTRR 构建\n"
+
+#. src: arch/x86/mm/numa.c:209
+msgid "Faking a node at [mem %#018Lx-%#018Lx]\n"
+msgstr "在 [mem %#018Lx-%#018Lx] 伪造节点\n"
+
+#. src: mm/mm_init.c:1885
+msgid "Zone ranges:\n"
+msgstr "区域范围：\n"
+
+#. src: mm/mm_init.c:1902
+msgid "Movable zone start for each node\n"
+msgstr "各节点的可移动区域起点\n"
+
+#. src: mm/mm_init.c:1914
+msgid "Early memory node ranges\n"
+msgstr "早期内存节点范围\n"
+
+#. src: mm/mm_init.c:1758
+msgid "Initmem setup node %d [mem %#018Lx-%#018Lx]\n"
+msgstr "初始化节点 %d 的内存 [mem %#018Lx-%#018Lx]\n"
+
+#. src: mm/page_alloc.c:6082
+msgid "Built %u zonelists, mobility grouping %s.  Total pages: %ld\n"
+msgstr "已构建 %u 个区域列表，内存迁移分组 %s。总页数：%ld\n"
+
+#. src: mm/page_alloc.c:6087
+msgid "Policy zone: %s\n"
+msgstr "策略区域：%s\n"
+
+#. src: mm/slub.c:8613
+msgid "SLUB: HWalign=%d, Order=%u-%u, MinObjects=%u, CPUs=%u, Nodes=%u\n"
+msgstr "SLUB: 硬件对齐=%d，阶=%u-%u，最小对象=%u，CPU=%u，节点=%u\n"
+
+#. src: kernel/rcu/tasks.h:718
+msgid "\tTracing variant of Tasks RCU enabled.\n"
+msgstr "\t已启用 Tasks RCU 跟踪变体。\n"
+
+#. src: kernel/irq/irqdesc.c:558
+msgid "NR_IRQS: %d, nr_irqs: %d, preallocated irqs: %d\n"
+msgstr "NR_IRQS: %d，nr_irqs: %d，预分配 IRQ: %d\n"
+
+#. src: arch/x86/kernel/apic/apic.c:1371
+msgid "APIC: Switch to symmetric I/O mode setup\n"
+msgstr "APIC: 切换到对称 I/O 模式设置\n"
+
+#. src: init/calibrate.c:289
+msgid "Calibrating delay loop (skipped), value calculated using timer frequency.. %lu.%02lu BogoMIPS (lpj=%lu)\n"
+msgstr "延迟循环校准（已跳过），使用定时器频率计算.. %lu.%02lu BogoMIPS (lpj=%lu)\n"
+
+#. src: arch/x86/kernel/cpu/common.c:868
+msgid "Last level iTLB entries: 4KB %d, 2MB %d, 4MB %d\n"
+msgstr "最后一级 iTLB 条目：4KB %d，2MB %d，4MB %d\n"
+
+#. src: arch/x86/kernel/cpu/common.c:871
+msgid "Last level dTLB entries: 4KB %d, 2MB %d, 4MB %d, 1GB %d\n"
+msgstr "最后一级 dTLB 条目：4KB %d，2MB %d，4MB %d，1GB %d\n"
+
+#. src: kernel/pid.c:778
+msgid "pid_max: default: %u minimum: %u\n"
+msgstr "pid_max：默认：%u 最小值：%u\n"
+
+#. src: security/selinux/hooks.c:7911
+msgid "SELinux:  Initializing.\n"
+msgstr "SELinux: 正在初始化。\n"
+
+#. src: fs/quota/dquot.c:3028
+msgid "VFS: Disk quotas %s\n"
+msgstr "VFS: 磁盘配额 %s\n"
+
+#. src: fs/quota/dquot.c:3055
+msgid "VFS: Dquot-cache hash table entries: %ld (order %ld, %ld bytes)\n"
+msgstr "VFS: Dquot 缓存哈希表条目：%ld（阶 %ld，%ld 字节）\n"
+
+#. src: kernel/time/timer_migration.c:1861
+msgid "Timer migration: %d hierarchy levels; %d children per group; %d crossnode level\n"
+msgstr "定时器迁移：%d 个层次级别；每组 %d 个子项；跨节点级别 %d\n"
+
+#. src: mm/mm_init.c:2679
 msgid "Memory: %luK/%luK available (%luK kernel code, %luK rwdata, %luK rodata, %luK init, %luK bss, %luK reserved, %luK cma-reserved)\n"
 msgstr "内存：%1$luK/%2$luK 可用（内核代码 %3$luK，读写数据 %4$luK，只读数据 %5$luK，init %6$luK，bss %7$luK，保留 %8$luK，CMA 保留 %9$luK）\n"
 
-msgid "Ready.\n"
-msgstr "就绪。\n"
+#. src: kernel/futex/core.c:2054
+msgid "futex hash table entries: %lu (%lu bytes on %d NUMA nodes, total %lu KiB, %s).\n"
+msgstr "futex 哈希表条目：%1$lu（%2$lu 字节，共 %3$d 个 NUMA 节点，合计 %4$lu KiB，%5$s）。\n"
+
+#. src: drivers/cpuidle/governor.c:70
+msgid "cpuidle: using governor %s\n"
+msgstr "cpuidle: 使用调节器 %s\n"
+
+#. src: arch/x86/pci/direct.c:267
+msgid "PCI: Using configuration type %d for base access\n"
+msgstr "PCI: 使用配置类型 %d 进行基础访问\n"
+
+#. src: mm/hugetlb.c:3805
+msgid "HugeTLB: registered %s page size, pre-allocated %ld pages\n"
+msgstr "HugeTLB: 已注册 %s 页大小，预分配 %ld 页\n"
+
+#. src: mm/hugetlb.c:3810
+msgid "HugeTLB: %d KiB vmemmap can be freed for a %s page\n"
+msgstr "HugeTLB: 可为一个 %2$s 页释放 %1$d KiB vmemmap\n"
+
+#. src: drivers/pci/probe.c:1059
+msgid "PCI host bridge to bus %s\n"
+msgstr "PCI 主机桥到总线 %s\n"
+
+#. src: drivers/scsi/scsi.c:1057
+msgid "SCSI subsystem initialized\n"
+msgstr "SCSI 子系统已初始化\n"
+
+#. src: drivers/ptp/ptp_clock.c:701
+msgid "PTP clock support registered\n"
+msgstr "PTP 时钟支持已注册\n"
+
+#. src: sound/core/sound.c:412
+msgid "Advanced Linux Sound Architecture Driver Initialized.\n"
+msgstr "高级 Linux 声音架构驱动已初始化。\n"
+
+#. src: drivers/pnp/pnpacpi/core.c:306
+msgid "pnp: PnP ACPI init\n"
+msgstr "pnp: PnP ACPI 初始化\n"
+
+#. src: drivers/pnp/pnpacpi/core.c:309
+msgid "pnp: PnP ACPI: found %d devices\n"
+msgstr "pnp: PnP ACPI: 找到 %d 个设备\n"
+
+#. src: net/sunrpc/xprt.c:116
+msgid "RPC: Registered %s transport module.\n"
+msgstr "RPC: 已注册 %s 传输模块。\n"
+
+#. src: block/elevator.c:531
+msgid "io scheduler %s registered\n"
+msgstr "io 调度器 %s 已注册\n"
+
+#. src: drivers/tty/serial/8250/8250_platform.c:309
+msgid "Serial: 8250/16550 driver, %d ports, IRQ sharing %s\n"
+msgstr "Serial: 8250/16550 驱动，%d 个端口，IRQ 共享 %s\n"
+
+#. src: drivers/char/nvram.c:518
+msgid "Non-volatile memory driver v1.3\n"
+msgstr "非易失性内存驱动 v1.3\n"
+
+#. src: drivers/char/agp/backend.c:329
+msgid "Linux agpgart interface v%d.%d\n"
+msgstr "Linux agpgart 接口 v%d.%d\n"
+
+#. src: drivers/block/loop.c:2286
+msgid "loop: module loaded\n"
+msgstr "loop: 模块已加载\n"
+
+#. src: kernel/sched/clock.c:136
+msgid "sched_clock: Marking stable (%lld, %lld)->(%lld, %lld)\n"
+msgstr "sched_clock: 标记稳定 (%lld, %lld)->(%lld, %lld)\n"
+
+#. src: kernel/taskstats.c:713
+msgid "registered taskstats version %d\n"
+msgstr "已注册 taskstats 版本 %d\n"
+
+#. src: sound/last.c:15
+msgid "ALSA device list:\n"
+msgstr "ALSA 设备列表：\n"
+
+#. src: sound/last.c:25
+msgid "  No soundcards found.\n"
+msgstr "  未找到声卡。\n"
+
+#. src: drivers/md/md-autodetect.c:265
+msgid "md: Waiting for all devices to be available before autodetect\n"
+msgstr "md: 等待所有设备就绪后再自动检测\n"
+
+#. src: drivers/md/md-autodetect.c:266
+msgid "md: If you don't use raid, use raid=noautodetect\n"
+msgstr "md: 如果不使用 RAID，请使用 raid=noautodetect\n"
+
+#. src: drivers/md/md.c:10853
+msgid "md: Autodetecting RAID arrays.\n"
+msgstr "md: 正在自动检测 RAID 阵列。\n"
+
+#. src: drivers/md/md.c:7178
+msgid "md: autorun ...\n"
+msgstr "md: 自动运行 ...\n"
+
+#. src: drivers/md/md.c:7244
+msgid "md: ... autorun DONE.\n"
+msgstr "md: ... 自动运行完成。\n"
+
+#. src: arch/x86/kernel/apic/init.c:88
+msgid "APIC: Static calls initialized\n"
+msgstr "APIC: 静态调用已初始化\n"
+
+#. src: drivers/acpi/tables.c:720
+msgid "ACPI: Early table checksum verification disabled\n"
+msgstr "ACPI: 早期表校验和验证已禁用\n"
+
+#. src: arch/x86/kernel/acpi/boot.c:1018
+msgid "ACPI: PM-Timer IO Port: %#x\n"
+msgstr "ACPI: PM 定时器 IO 端口：%#x\n"
+
+#. src: drivers/acpi/tables.c:113
+msgid "ACPI: LAPIC_NMI (acpi_id[0x%02x] %s %s lint[0x%x])\n"
+msgstr "ACPI: LAPIC_NMI（acpi_id[0x%02x] %s %s lint[0x%x]）\n"
+
+#. src: drivers/acpi/tables.c:86
+msgid "ACPI: INT_SRC_OVR (bus %d bus_irq %d global_irq %d %s %s)\n"
+msgstr "ACPI: INT_SRC_OVR（bus %d bus_irq %d global_irq %d %s %s）\n"
+
+#. src: arch/x86/kernel/acpi/boot.c:1339
+msgid "ACPI: Using ACPI (MADT) for SMP configuration information\n"
+msgstr "ACPI: 使用 ACPI（MADT）获取 SMP 配置信息\n"
+
+#. src: arch/x86/kernel/cpu/topology.c:503
+msgid "CPU topo: Max. logical packages: %3u\n"
+msgstr "CPU 拓扑: 最大逻辑封装数：%3u\n"
+
+#. src: arch/x86/kernel/cpu/topology.c:522
+msgid "CPU topo: Allowing %u present CPUs plus %u hotplug CPUs\n"
+msgstr "CPU 拓扑: 允许 %u 个当前 CPU 加 %u 个热插拔 CPU\n"
+
+#. src: kernel/power/snapshot.c:1020
+msgid "PM: hibernation: Registered nosave memory: [mem %#010llx-%#010llx]\n"
+msgstr "PM: hibernation: 已注册不保存内存：[mem %#010llx-%#010llx]\n"
+
+#. src: arch/x86/kernel/paravirt.c:43
+msgid "Booting paravirtualized kernel on %s\n"
+msgstr "在 %s 上启动半虚拟化内核\n"
+
+#. src: kernel/printk/printk.c:1144
+msgid "printk: log buffer data + meta data: %u + %zu = %zu bytes\n"
+msgstr "printk: 日志缓冲区数据 + 元数据：%u + %zu = %zu 字节\n"
+
+#. src: kernel/rcu/tree_plugin.h:124
+msgid "rcu: Preemptible hierarchical RCU implementation.\n"
+msgstr "rcu: 可抢占分层 RCU 实现。\n"
+
+#. src: kernel/rcu/tree_plugin.h:68
+msgid "rcu: \tRCU restricting CPUs from NR_CPUS=%d to nr_cpu_ids=%u.\n"
+msgstr "rcu: \tRCU 将 CPU 从 NR_CPUS=%d 限制为 nr_cpu_ids=%u。\n"
+
+#. src: kernel/rcu/tree.c:472
+msgid "rcu: RCU calculated value of scheduler-enlistment delay is %ld jiffies.\n"
+msgstr "rcu: RCU 计算出的调度器入列延迟值为 %ld 个 jiffies。\n"
+
+#. src: kernel/rcu/tree.c:4792
+msgid "rcu: Adjusting geometry for rcu_fanout_leaf=%d, nr_cpu_ids=%u\n"
+msgstr "rcu: 调整为 rcu_fanout_leaf=%d, nr_cpu_ids=%u 的几何参数\n"
+
+#. src: drivers/acpi/bus.c:1334
+msgid "ACPI: Core revision %08x\n"
+msgstr "ACPI: 核心修订版本 %08x\n"
+
+#. src: kernel/rcu/srcutree.c:1970
+msgid "rcu: Hierarchical SRCU implementation.\n"
+msgstr "rcu: 分层 SRCU 实现。\n"
+
+#. src: kernel/smp.c:999
+msgid "smp: Bringing up secondary CPUs ...\n"
+msgstr "smp: 正在启动从 CPU ...\n"
+
+#. src: arch/x86/kernel/smpboot.c:792
+msgid "smpboot: x86: Booting SMP configuration:\n"
+msgstr "smpboot: x86: 正在启动 SMP 配置：\n"
+
+#. src: kernel/smp.c:1005
+msgid "smp: Brought up %d node%s, %d CPU%s\n"
+msgstr "smp: 已启动 %d 个节点%s，%d 个 CPU%s\n"
+
+#. src: kernel/audit.c:1750
+msgid "audit: initializing netlink subsys (%s)\n"
+msgstr "audit: 正在初始化 netlink 子系统（%s）\n"
+
+#. src: drivers/thermal/thermal_core.c:247
+msgid "thermal_sys: Registered thermal governor '%s'\n"
+msgstr "thermal_sys: 已注册温度调节器 '%s'\n"
+
+#. src: kernel/kprobes.c:1284
+msgid "kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.\n"
+msgstr "kprobes: kprobe 跳转优化已启用。所有 kprobe 在可能时都会被优化。\n"
+
+#. src: drivers/acpi/osi.c:215
+msgid "ACPI: Added _OSI(%s)\n"
+msgstr "ACPI: 已添加 _OSI(%s)\n"
+
+#. src: drivers/acpi/acpica/tbxfload.c:206
+msgid "ACPI: %u ACPI AML tables successfully acquired and loaded\n"
+msgstr "ACPI: 成功获取并加载 %u 个 ACPI AML 表\n"
+
+#. src: drivers/acpi/bus.c:1488
+msgid "ACPI: Interpreter enabled\n"
+msgstr "ACPI: 解释器已启用\n"
+
+#. src: arch/x86/kernel/hpet.c:738
+msgid "hpet: %d channels of %d reserved for per-cpu timers\n"
+msgstr "hpet: %d 个通道（共 %d 个）保留给每 CPU 定时器\n"
+
+#. src: drivers/input/serio/i8042-acpipnpio.h:1671
+msgid "i8042: PNP: PS/2 Controller [%s%s%s] at %#x,%#x irq %s%s%s\n"
+msgstr "i8042: PNP: PS/2 控制器 [%s%s%s] 位于 %#x,%#x irq %s%s%s\n"
+
+#. src: drivers/hid/hidraw.c:691
+msgid "hid: raw HID events driver (C) Jiri Kosina\n"
+msgstr "hid: raw HID 事件驱动 (C) Jiri Kosina\n"
+
+#. src: kernel/time/clocksource.c:1070
+msgid "clocksource: Switched to clocksource %s\n"
+msgstr "clocksource: 已切换到时钟源 %s\n"
+
+#. src: drivers/net/netconsole.c:611
+msgid "netconsole: network logging started\n"
+msgstr "netconsole: 网络日志已启动\n"
+
+#. src: arch/x86/mm/pat/memtype.c:222
+msgid "x86/PAT: Configuration [0-7]: %s\n"
+msgstr "x86/PAT: 配置 [0-7]: %s\n"
+
+#. src: drivers/usb/core/driver.c:1090
+msgid "usbcore: registered new interface driver %s\n"
+msgstr "usbcore: 已注册新的接口驱动 %s\n"
+
+#. src: arch/x86/pci/acpi.c:613
+msgid "PCI: Using ACPI for IRQ routing\n"
+msgstr "PCI: 使用 ACPI 进行 IRQ 路由\n"
+
+#. src: kernel/rcu/srcutree.c:1993
+msgid "rcu: %s: Setting srcu_struct sizes based on contention.\n"
+msgstr "rcu: %1$s: 根据竞争情况设置 srcu_struct 大小。\n"
+
+#. src: drivers/tty/vt/vt.c:3890
+msgid "Console: %s %s %dx%d\n"
+msgstr "控制台：%s %s %dx%d\n"
+
+#. src: drivers/base/devtmpfs.c:533
+msgid "devtmpfs: initialized\n"
+msgstr "devtmpfs: 已初始化\n"
+
+#. src: mm/mm_init.c:2500
+msgid "%s hash table entries: %ld (order: %d, %lu bytes, %s)\n"
+msgstr "%1$s 哈希表条目：%2$ld（order: %3$d，%4$lu 字节，%5$s）\n"
+
+#. src: net/socket.c:3270
+msgid "NET: Registered %s protocol family\n"
+msgstr "NET: 已注册 %s 协议族\n"
+
+#. src: kernel/printk/internal.h:19
+msgid "printk: %s%sconsole [%s%d] enabled\n"
+msgstr "printk: %1$s%2$s控制台 [%3$s%4$d] 已启用\n"
+
+#. src: drivers/acpi/glue.c:40
+msgid "ACPI: bus type %s registered\n"
+msgstr "ACPI: 总线类型 %s 已注册\n"
+
+#. src: drivers/acpi/pci_link.c:729
+msgid "ACPI: PCI: Interrupt link %s configured for IRQ %d\n"
+msgstr "ACPI: PCI: 中断链路 %s 已配置为 IRQ %d\n"
+
+#. src: drivers/acpi/acpica/evgpeblk.c:490
+msgid "ACPI: Enabled %u GPEs in block %02X to %02X\n"
+msgstr "ACPI: 在块 %2$02X 到 %3$02X 中启用了 %1$u 个 GPE\n"
+
+#. src: arch/x86/kernel/acpi/boot.c:934
+msgid "ACPI: HPET id: %#x base: %#lx\n"
+msgstr "ACPI: HPET id: %#x 基址: %#lx\n"
+
+#. src: mm/mm_init.c:1916
+msgid "  node %3d: [mem %#018Lx-%#018Lx]\n"
+msgstr "  节点 %3d: [mem %#018Lx-%#018Lx]\n"
+
+#. src: mm/mm_init.c:876
+msgid "On node %d, zone %s: %lld pages in unavailable ranges\n"
+msgstr "节点 %d 区域 %s：%lld 页位于不可用范围\n"
+
+#. src: mm/mm_init.c:2637
+msgid "mem auto-init: stack:%s, heap alloc:%s, heap free:%s\n"
+msgstr "内存自动初始化：栈:%s，堆分配:%s，堆释放:%s\n"
+
+#. src: kernel/sched/core.c:7745
+msgid "Dynamic Preempt: voluntary\n"
+msgstr "动态抢占：voluntary\n"
+
+#. src: kernel/time/clocksource.c:1220
+msgid "clocksource: %s: mask: 0x%llx max_cycles: 0x%llx, max_idle_ns: %lld ns\n"
+msgstr "clocksource: %1$s: 掩码: 0x%2$llx max_cycles: 0x%3$llx，max_idle_ns: %4$lld ns\n"

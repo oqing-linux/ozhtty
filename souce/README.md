@@ -32,7 +32,8 @@
 
 - 来源 `sourcepkg/linux-6.18.71.tar.xz`（用户下载，SHA256 与 kernel.org
   `sha256sums.asc` 比对一致：`d11c81147c62c5e79497a5b21c53e157cc76ffca768b677f52d8433664896536`）
-- 已施加 KIF 补丁（`0002` + `0003`），`kernel/printk/`、`drivers/tty/vt/` 编译通过
+- 已施加全套补丁（cjktty 显示层 + KIF + 内置表 + console-printk UTF-8），完整编译
+  bzImage 并在 qemu 验证（见下文）
 - 重置回基线：删除该目录后重新解包
   `cd kernel/tree && tar xf sourcepkg/linux-6.18.71.tar.xz`
 
@@ -40,17 +41,18 @@
 
 | 文件 | 内容 |
 |------|------|
-| `0002-kif-hook.patch` | printk.c / nbcon.c 挂钩调用、`ozhtty-kif.h`、`ozhtty-kif.c`、`Makefile`、vt.c 导出 `vt_console_device` |
-| `0003-kif-config.patch` | `CONFIG_OZHTTY_KIF`（init/Kconfig）、`ozhtty.lang=` 参数文档、MAINTAINERS |
-| `ozhtty-kif.h` / `ozhtty-kif.c` | 新文件的规范源码（编辑源，补丁为生成物） |
+| `0002-kif-hook.patch` | printk.c / nbcon.c 挂钩调用、`ozhtty-kif.h`、`ozhtty-kif.c`（含内置表默认 ops）、`Makefile`、vt.c 导出 `vt_console_device` |
+| `0003-kif-config.patch` | `CONFIG_OZHTTY_KIF` + `CONFIG_OZHTTY_KIF_BUILTIN`（init/Kconfig）、`ozhtty.lang=` 参数文档、MAINTAINERS |
+| `0004-kif-builtin.patch` | `kernel/printk/ozhtty-kif-builtin.c`（include 生成的表）+ Makefile 条目 |
+| `ozhtty-kif.h` / `ozhtty-kif.c` / `ozhtty-kif-builtin.c` | 新文件的规范源码（编辑源，补丁为生成物；由 `0002`/`0004` 生成） |
 
-应用方式：
+翻译表两种模式（文档 4.2.2）：
 
-```bash
-cd kernel/tree/linux-6.18.71
-patch -p1 < ../../patches/kif/6.18/0002-kif-hook.patch
-patch -p1 < ../../patches/kif/6.18/0003-kif-config.patch
-```
+- **编译内置模式**（`CONFIG_OZHTTY_KIF_BUILTIN=y`，默认 y）：核心 100 条表编进内核只读数据，
+  `ozhtty.lang=zh_CN` 下**开机第一条控制台日志起即生效**（`parse_args` 早于 `console_init`
+  的回放）
+- **可加载模块模式**：`ozhtty_i18n.ko` 注册后覆盖内置表，翻译更新无需重编译内核；
+  卸载后回退到内置表
 
 接口约定（版本可移植性最小面）：
 
@@ -69,6 +71,7 @@ patch -p1 < ../../patches/kif/6.18/0003-kif-config.patch
 | 2 | `cjktty-code-6.18.63.patch` | 30 KB | 上游 `v6.x/`；VT/fbcon CJK 渲染、选区、旋转适配，新增 `FONT_CJK*` Kconfig |
 | 3 | `cjktty-add-cjk32x32-font-data.patch` | 44.7 MB | 32x32 字体数据；采用 GPL-2.0 文件头旧版（来自 WORK 归档，与 WORK README 记录哈希一致；上游现为 OFL-1.1，避免 GPL 内核混入 OFL 数据） |
 | 4 | `ozhtty-cjktty-font-header-bidi-fix.patch` | 2 KB | ozhtty 增补：去掉两个字体头注释里 4 个原始双向控制字符（U+200E 等），修复 GCC 15 `-Wbidi-chars` + `CONFIG_WERROR=y` 下的编译失败；仅改注释，不改字形数据 |
+| 5 | `ozhtty-console-printk-utf8.patch` | 5 KB | ozhtty 增补：`vt_console_print` 增加 UTF-8 解码，按 CJKTTY 单元表示写宽字符（首格 0xff / 次格 0xfe + Unicode 影子数组 `vc_uni_lines`）。**上游 cjktty 只改造了用户态 tty 写入路径，未处理 printk 控制台输出**，没有此补丁中文翻译在屏幕上会逐字节乱码 |
 
 补充说明：
 
@@ -83,8 +86,39 @@ patch -p1 < ../../patches/kif/6.18/0003-kif-config.patch
 souce/scripts/apply-kernel-patches.sh souce/kernel/tree/linux-6.18.71
 ```
 
-脚本按「字体 16x16 → cjktty 代码 → 字体 32x32 → bidi 注释修复 → KIF hook → KIF config」顺序应用，
-全部 `--fuzz=0 --batch --forward`。
+脚本按「字体 16x16 → cjktty 代码 → 字体 32x32 → bidi 注释修复 → KIF hook →
+KIF config → KIF builtin → console-printk UTF-8」顺序应用，全部 `--fuzz=0 --batch --forward`，
+最后把生成的 `i18n/src/ozhtty_i18n_table.inc` 复制到 `kernel/printk/ozhtty-i18n-table.inc`。
+
+## 翻译表（阶段一 · 100 条）
+
+- 术语表：`docs/terminology.md`（术语表先行，文档第 12 章）
+- 翻译目录：`i18n/po/ozhtty-zh_CN.po` —— 100 条，msgid 为内核原始格式模板（含 `%lu` 等），
+  条目取自 6.18.71 qemu 真实启动日志；每条带 `#. src: file:line`
+- 生成器：`i18n/tools/gen-table.py` 把校验后的 PO 编成 `i18n/src/ozhtty_i18n_table.inc`：
+  - 匹配对象是**已格式化**的 printk 文本（`vprintk_store` 用 `printk_sprint` 先完成 vsnprintf），
+    故运行时按模板捕获占位符的格式化值，再按中文模板重排填入（支持 `%N$` 编号重排）
+  - 首字面量字节分桶索引（256 桶）+ 以占位符开头的模板（如 `%s hash table entries`）走通用表
+  - 逐条回退英文；输出超过 512 字节或缓冲区不足时保持原英文
+- 校验关卡：`i18n/tools/check-placeholders.py`（数量/类型/顺序、长度修饰符、`*` 宽度、`%N$` 重排）
+- 单元测试：`i18n/tools/test_table.c`（23 项：数字捕获、字符串锚定、编号重排、无匹配回退、容量保护）
+
+```bash
+make -C souce/i18n/src table   # 校验 PO + 重新生成 ozhtty_i18n_table.inc
+make -C souce/i18n/src test    # 用户态匹配器单元测试
+```
+
+## qemu 运行时验证（2026-12-25，文档阶段一第 4 步）
+
+配置：x86_64 defconfig + `configs/ozhtty.config`（`DRM_VIRTIO_GPU`、`FRAMEBUFFER_CONSOLE`、
+`FONTS`、`FONT_CJK_16x16/32x32`、`OZHTTY_KIF`、`OZHTTY_KIF_BUILTIN`），`qemu -device virtio-vga`：
+
+| 启动参数 | fbcon 屏幕（screendump 人工核对） | 串口 ttyS0 日志 |
+|---|---|---|
+| `console=tty0 console=ttyS0 ozhtty.lang=zh_CN panic=0` | **中文**（如「usbcore: 已注册新的接口驱动 usblp」「md: 正在自动检测 RAID 阵列」「clocksource: 已切换到时钟源 tsc」等） | **全英文**（0 个中文字符，日志环形缓冲区未被污染） |
+| `console=tty0 console=ttyS0 panic=0`（无 `ozhtty.lang`） | 全英文（默认按需启用，文档 1.2） | 全英文 |
+
+注：英文原串未在 100 条表中的消息保持英文（如 `cfg80211`、`/dev/root` 等），属预期回退。
 
 ## 构建环境备注（宿主缺依赖时）
 
@@ -109,5 +143,7 @@ cd i18n/src && make KBUILD_MODPOST_WARN=1   # 内核未完整构建时加 KBUILD
 
 - [x] KIF 挂钩补丁 0002/0003 + 翻译模块骨架 + 占位符校验脚本（阶段一）
 - [x] cjktty 6.18.71 显示层补丁放入 `kernel/patches/cjktty/6.18/` 并合入补丁集
-- [ ] 完整内核构建 + qemu 运行时验证（文档阶段一第 4 步）
+- [x] 内置翻译表模式（`CONFIG_OZHTTY_KIF_BUILTIN`）+ `vt_console_print` UTF-8 解码
+- [x] 100 条启动翻译 + 生成器 + 单元测试 + qemu 验证（阶段一完成）
+- [ ] 阶段二：500 条扩展、`/proc/sys/kernel/ozhtty_lang` 运行时切换联动验证
 - [ ] 7.3 源码树与补丁（预留）

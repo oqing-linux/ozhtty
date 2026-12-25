@@ -32,7 +32,15 @@
 
 static bool ozhtty_kif_lang_active;
 
-static struct ozhtty_kif_ops __rcu *ozhtty_kif_ops;
+#ifdef CONFIG_OZHTTY_KIF_BUILTIN
+/* Defined in kernel/printk/ozhtty-kif-builtin.c (generated table). */
+extern const struct ozhtty_kif_ops ozhtty_builtin_ops;
+#define OZHTTY_KIF_DEFAULT_OPS	(&ozhtty_builtin_ops)
+#else
+#define OZHTTY_KIF_DEFAULT_OPS	NULL
+#endif
+
+static const struct ozhtty_kif_ops __rcu *ozhtty_kif_ops = OZHTTY_KIF_DEFAULT_OPS;
 
 int ozhtty_kif_register(const struct ozhtty_kif_ops *ops)
 {
@@ -49,7 +57,8 @@ void ozhtty_kif_unregister(const struct ozhtty_kif_ops *ops)
 	/* Only clear the slot if it still holds this registration. */
 	if (rcu_access_pointer(ozhtty_kif_ops) != ops)
 		return;
-	rcu_assign_pointer(ozhtty_kif_ops, NULL);
+	/* Fall back to the built-in table (if any). */
+	rcu_assign_pointer(ozhtty_kif_ops, OZHTTY_KIF_DEFAULT_OPS);
 	synchronize_rcu();
 }
 EXPORT_SYMBOL_GPL(ozhtty_kif_unregister);

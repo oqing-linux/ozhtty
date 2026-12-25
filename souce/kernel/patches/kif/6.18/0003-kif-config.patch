@@ -1,6 +1,6 @@
 --- a/init/Kconfig
 +++ b/init/Kconfig
-@@ -1718,6 +1718,18 @@
+@@ -1718,6 +1718,33 @@
  	  very difficult to diagnose system problems, saying N here is
  	  strongly discouraged.
  
@@ -15,6 +15,21 @@
 +	  translated.
 +
 +	  If unsure, say N.
++
++config OZHTTY_KIF_BUILTIN
++	bool "Compile the ozhtty core translation table into the kernel"
++	depends on OZHTTY_KIF
++	default y
++	help
++	  Build the core ozhtty translation table (generated from the PO
++	  catalogue) directly into the kernel so that boot messages can be
++	  translated before any module is loaded.  The ozhtty-i18n module may
++	  still be loaded later to override the built-in table.
++
++	  The generated ozhtty-i18n-table.inc file must be present in
++	  kernel/printk/ (souce/scripts/apply-kernel-patches.sh copies it).
++
++	  If unsure, say Y.
 +
  config PRINTK_RINGBUFFER_KUNIT_TEST
  	tristate "KUnit Test for the printk ringbuffer" if !KUNIT_ALL_TESTS

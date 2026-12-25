@@ -1,0 +1,33 @@
+--- a/kernel/printk/Makefile
++++ b/kernel/printk/Makefile
+@@ -2,6 +2,7 @@
+ obj-y	= printk.o
+ obj-$(CONFIG_PRINTK)	+= printk_safe.o nbcon.o
+ obj-$(CONFIG_OZHTTY_KIF)	+= ozhtty-kif.o
++obj-$(CONFIG_OZHTTY_KIF_BUILTIN)	+= ozhtty-kif-builtin.o
+ obj-$(CONFIG_A11Y_BRAILLE_CONSOLE)	+= braille.o
+ obj-$(CONFIG_PRINTK_INDEX)	+= index.o
+ 
+--- /dev/null
++++ b/kernel/printk/ozhtty-kif-builtin.c
+@@ -0,0 +1,20 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * ozhtty-kif: built-in core translation table (compile-in mode)
++ *
++ * Includes the generated table (ozhtty-i18n-table.inc, copied into
++ * kernel/printk/ by souce/scripts/apply-kernel-patches.sh) so that boot
++ * messages can be translated before any module has been loaded
++ * (technical document 4.2.2).  The ozhtty-i18n module may still register
++ * later to override this table at runtime.
++ */
++#include <linux/string.h>
++#include <linux/types.h>
++
++#include <linux/ozhtty-kif.h>
++
++#include "ozhtty-i18n-table.inc"
++
++const struct ozhtty_kif_ops ozhtty_builtin_ops = {
++	.translate = ozhtty_translate,
++};
