@@ -59,7 +59,10 @@
 - `ozhtty_kif_register()/unregister()`（EXPORT_SYMBOL_GPL）：模块注册翻译回调
 - `ozhtty_kif_console_translate()`：由 printk/nbcon 在格式化后、写 console 前调用
 - 语言开关：启动参数 `ozhtty.lang=zh_CN`，运行时 `/proc/sys/kernel/ozhtty_lang`
-- 强制跳过：panic/oops、extended（kmsg/msgid）console、串口/netconsole、nbcon atomic 路径
+- 强制跳过：panic（`panic_in_progress()`）、oops（`oops_in_progress`）、中断上下文
+  （`in_interrupt()`）、extended（kmsg/msgid）console、串口/netconsole、nbcon atomic 路径
+- 终端能力检测：内核未编入 CJK 字体（`CONFIG_FONT_CJK_16x16/32x32` 均无）时全局禁用翻译
+- 翻译输出做 UTF-8 合法性校验，非法则回退英文（文档 5.1）
 
 ## CJKTTY 显示层补丁（`kernel/patches/cjktty/6.18/`）
 
@@ -156,6 +159,17 @@ export LIBRARY_PATH=/tmp/ozhtty-tools/lib LD_LIBRARY_PATH=/tmp/ozhtty-tools/lib
 cd i18n/src && make KBUILD_MODPOST_WARN=1   # 内核未完整构建时加 KBUILD_MODPOST_WARN
 ```
 
+## 阶段二进展（2026-12-25）
+
+- 翻译表：100 / 500 条（待扩展）；当前 100 条在 qemu 启动日志 380 行中命中翻译 147 行
+- 强制英文（文档 5.2）：panic、Oops（`oops_in_progress`）、硬中断/软中断/NMI
+  （`in_interrupt()`）、`CONFIG_FONT_CJK*` 缺失、串口/netconsole/extended console、
+  nbcon atomic 路径
+- 多级乱码回退（文档 5.1）：终端能力检测（CJK 字体编译期判定）+ 翻译输出 UTF-8
+  合法性校验（`ozhtty_utf8_valid`，非法即回退英文）；字形缺失兜底依赖 CJKTTY
+  `conv_uni_to_pc` 映射，尚待补充验证
+- 运行时切换与 LKM 回退：见上文 qemu initramfs 验证
+
 ## 待办
 
 - [x] KIF 挂钩补丁 0002/0003 + 翻译模块骨架 + 占位符校验脚本（阶段一）
@@ -164,6 +178,9 @@ cd i18n/src && make KBUILD_MODPOST_WARN=1   # 内核未完整构建时加 KBUILD
 - [x] 100 条启动翻译 + 生成器 + 单元测试 + qemu 验证（阶段一完成）
 - [x] 时间戳前缀剥离只移除单个分隔空格，保留消息自身缩进（修复 `  No soundcards found.` 等条目）
 - [x] `/proc/sys/kernel/ozhtty_lang` 运行时切换 + LKM 加载/卸载回退联动验证（qemu initramfs）
+- [x] 阶段二：强制英文关键场景 + 输出 UTF-8 合法性校验（py 33/33 单测通过）
 - [ ] 阶段二：500 条扩展（当前 100 条）
-- [ ] 阶段二：多级乱码回退与关键场景强制英文逻辑复核
+- [ ] 阶段二：字形缺失兜底验证
+- [ ] 阶段二：systemd / locale 全链路中文显示验证
+- [ ] 阶段二：物理机兼容性测试
 - [ ] 7.3 源码树与补丁（预留）
