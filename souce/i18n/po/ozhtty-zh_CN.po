@@ -1034,3 +1034,115 @@ msgstr "cfg80211: 加载 regulatory.db 失败\n"
 #. src: drivers/base/firmware_loader/main.c:903
 msgid "%s: Direct firmware load for %s failed with error %d\n"
 msgstr "%s: 直接加载固件 %s 失败，错误码 %d\n"
+
+#. src: init/main.c:1370
+msgid "Run %s as init process\n"
+msgstr "以 %s 运行 init 进程\n"
+
+#. src: init/main.c:1387
+msgid "Starting init: %s exists but couldn't execute it (error %d)\n"
+msgstr "启动 init: %s 存在但无法执行（错误 %d）\n"
+
+#. src: init/main.c:1485
+msgid "Failed to execute %s (error %d)\n"
+msgstr "执行 %s 失败（错误 %d）\n"
+
+#. src: drivers/char/random.c:742
+msgid "random: crng init done\n"
+msgstr "random: crng 初始化完成\n"
+
+#. src: drivers/usb/storage/usb.c:1028
+msgid "%s: USB Mass Storage device detected\n"
+msgstr "%s: USB 大容量存储设备已检测\n"
+
+#. src: drivers/scsi/sd.c:4046
+msgid "%s: [sd%s] Attached SCSI %sdisk\n"
+msgstr "%s: [sd%s] 已挂接 SCSI %s磁盘\n"
+
+#. src: drivers/scsi/sr.c:709
+msgid "%s: [sr%d] Attached scsi CD-ROM %s\n"
+msgstr "%s: [sr%d] 已挂接 SCSI CD-ROM %s\n"
+
+#. src: drivers/net/ethernet/intel/e1000/e1000_main.c:2451
+msgid "e1000: eth%d NIC Link is Up %d Mbps %s, Flow Control: %s\n"
+msgstr "e1000: eth%d 网卡链路已连接 %d Mbps %s，流控: %s\n"
+
+#. src: drivers/net/ethernet/intel/e1000/e1000_main.c:2488
+msgid "e1000: eth%d NIC Link is Down\n"
+msgstr "e1000: eth%d 网卡链路已断开\n"
+
+#. src: drivers/net/ethernet/intel/e1000e/netdev.c:5113
+msgid "e1000e %s eth%d: NIC Link is Up %d Mbps %s Duplex, Flow Control: %s\n"
+msgstr "e1000e %s eth%d: 网卡链路已连接 %d Mbps %s 双工，流控: %s\n"
+
+#. src: drivers/net/ethernet/intel/e1000e/netdev.c:4760
+msgid "e1000e %s eth%d: NIC Link is Down\n"
+msgstr "e1000e %s eth%d: 网卡链路已断开\n"
+
+#. src: drivers/net/phy/phy.c:123
+msgid "%s: Link is Up - %s/%s %s- flow control %s\n"
+msgstr "%s: 链路已连接 - %s/%s %s- 流控 %s\n"
+
+#. src: drivers/net/phy/phy.c:129
+msgid "%s: Link is Down\n"
+msgstr "%s: 链路已断开\n"
+
+#. src: kernel/power/suspend.c:632
+msgid "PM: suspend entry (%s)\n"
+msgstr "PM: 进入挂起（%s）\n"
+
+#. src: kernel/power/suspend.c:635
+msgid "PM: suspend exit\n"
+msgstr "PM: 退出挂起\n"
+
+#. src: kernel/reboot.c:304
+msgid "reboot: Restarting system\n"
+msgstr "reboot: 正在重启系统\n"
+
+#. src: kernel/reboot.c:306
+msgid "reboot: Restarting system with command '%s'\n"
+msgstr "reboot: 正在重启系统，命令 '%s'\n"
+
+#. src: kernel/reboot.c:721
+msgid "reboot: Power down\n"
+msgstr "reboot: 正在关机\n"
+
+#. src: mm/oom_kill.c:960
+msgid "%s: Killed process %d (%s) total-vm:%lukB, anon-rss:%lukB, file-rss:%lukB, shmem-rss:%lukB, UID:%u pgtables:%lukB oom_score_adj:%d\n"
+msgstr "%s: 已终止进程 %d（%s）total-vm:%lukB，anon-rss:%lukB，file-rss:%lukB，shmem-rss:%lukB，UID:%u pgtables:%lukB oom_score_adj:%d\n"
+
+#. src: mm/oom_kill.c:1174
+msgid "Out of memory and no killable processes...\n"
+msgstr "内存不足，且没有可终止的进程……\n"
+
+#. src: kernel/hung_task.c:247
+msgid "INFO: task %s:%d blocked for more than %ld seconds.\n"
+msgstr "INFO: 任务 %s:%d 已阻塞超过 %ld 秒。\n"
+
+#. src: drivers/usb/core/hub.c:2336
+msgid "usb %s: USB disconnect, device number %d\n"
+msgstr "usb %s: USB 设备已断开，编号 %d\n"
+
+#. src: fs/buffer.c:131
+msgid "Buffer I/O error on dev %s, logical block %llu%s\n"
+msgstr "设备 %s 逻辑块 %llu 缓冲 I/O 错误%s\n"
+
+#. src: kernel/module/main.c:2536
+msgid "%s: loading out-of-tree module taints kernel.\n"
+msgstr "%s: 加载树外模块，内核将被标记污染\n"
+
+#. src: kernel/module/main.c:2566
+msgid "%s: module verification failed: signature and/or required key missing - tainting kernel\n"
+msgstr "%s: 模块验证失败：签名和/或所需密钥缺失 - 内核将被标记污染\n"
+
+#. src: arch/x86/mm/init_64.c:1420
+msgid "Write protecting the kernel read-only data: %luk\n"
+msgstr "写保护内核只读数据: %luk\n"
+
+#. src: fs/xfs/xfs_log.c:767
+msgid "XFS (%s): Ending clean mount\n"
+msgstr "XFS (%s): 干净挂载完成\n"
+
+#. src: drivers/ata/libata-core.c:3346
+msgid "ata%d: SATA link down (SStatus %s SControl %s)\n"
+msgstr "ata%d: SATA 链路断开（SStatus %s SControl %s）\n"
