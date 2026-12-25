@@ -59,6 +59,33 @@ patch -p1 < ../../patches/kif/6.18/0003-kif-config.patch
 - 语言开关：启动参数 `ozhtty.lang=zh_CN`，运行时 `/proc/sys/kernel/ozhtty_lang`
 - 强制跳过：panic/oops、extended（kmsg/msgid）console、串口/netconsole、nbcon atomic 路径
 
+## CJKTTY 显示层补丁（`kernel/patches/cjktty/6.18/`）
+
+上游 gentoo-zh/cjktty-patches 明确支持 6.18.71（SUPPORTED.md 标注测试通过），采用拆分式补丁。
+
+| 顺序 | 文件 | 大小 | 来源 / 作用 |
+|---:|---|---:|---|
+| 1 | `cjktty-font-unifont-18.0.01.patch` | 12.4 MB | 上游根目录；16x16 字体数据（Unifont 18.0.01），并创建空的 `font_cjk_32x32.h` |
+| 2 | `cjktty-code-6.18.63.patch` | 30 KB | 上游 `v6.x/`；VT/fbcon CJK 渲染、选区、旋转适配，新增 `FONT_CJK*` Kconfig |
+| 3 | `cjktty-add-cjk32x32-font-data.patch` | 44.7 MB | 32x32 字体数据；采用 GPL-2.0 文件头旧版（来自 WORK 归档，与 WORK README 记录哈希一致；上游现为 OFL-1.1，避免 GPL 内核混入 OFL 数据） |
+| 4 | `ozhtty-cjktty-font-header-bidi-fix.patch` | 2 KB | ozhtty 增补：去掉两个字体头注释里 4 个原始双向控制字符（U+200E 等），修复 GCC 15 `-Wbidi-chars` + `CONFIG_WERROR=y` 下的编译失败；仅改注释，不改字形数据 |
+
+补充说明：
+
+- 上游代码补丁基于 6.18.63 生成，在 6.18.71 上以 `--fuzz=0` 应用成功（仅行偏移：vt.c +2、fbcon.c +29 行等，无 reject）
+- 字体头补丁应用后已用 SHA256 校验（见上文 `kernel/patches/README` 与 WORK 记录）：`afb193cf…` / `c648ff21…`
+- 配置项：`CONFIG_FONT_CJK_16x16=y`、`CONFIG_FONT_CJK_32x32=y`（依赖 `FRAMEBUFFER_CONSOLE && VT_CONSOLE`），片段见 `kernel/configs/ozhtty.config`
+
+## 一键应用补丁集
+
+```bash
+# 需从干净的 kernel.org 6.18.71 树开始
+souce/scripts/apply-kernel-patches.sh souce/kernel/tree/linux-6.18.71
+```
+
+脚本按「字体 16x16 → cjktty 代码 → 字体 32x32 → bidi 注释修复 → KIF hook → KIF config」顺序应用，
+全部 `--fuzz=0 --batch --forward`。
+
 ## 构建环境备注（宿主缺依赖时）
 
 宿主未装 `flex` / `bison` / `m4` / `libelf-dev`，目前从 WORK 的 mkosi 构建根借用
@@ -81,6 +108,6 @@ cd i18n/src && make KBUILD_MODPOST_WARN=1   # 内核未完整构建时加 KBUILD
 ## 待办
 
 - [x] KIF 挂钩补丁 0002/0003 + 翻译模块骨架 + 占位符校验脚本（阶段一）
-- [ ] cjktty 6.18.71 显示层补丁放入 `kernel/patches/cjktty/6.18/` 并合入补丁集（0001）
+- [x] cjktty 6.18.71 显示层补丁放入 `kernel/patches/cjktty/6.18/` 并合入补丁集
 - [ ] 完整内核构建 + qemu 运行时验证（文档阶段一第 4 步）
 - [ ] 7.3 源码树与补丁（预留）

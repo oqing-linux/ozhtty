@@ -73,13 +73,14 @@ static size_t ozhtty_translate(char *buf, size_t len, size_t cap)
 		if (line_len < en_len || memcmp(line, en, en_len) != 0)
 			continue;
 
-		/* Replacement must stay within the buffer capacity. */
-		if (head + zh_len + (line_len - en_len) > cap)
+		/* Keep room for the trailing NUL at buf[cap - 1]. */
+		if (head + zh_len + (line_len - en_len) >= cap)
 			continue;
 
 		/* Tail after the matched English text. */
 		memmove(line + zh_len, line + en_len, line_len - en_len);
 		memcpy(line, zh, zh_len);
+		buf[head + zh_len + (line_len - en_len)] = '\0';
 		return head + zh_len + (line_len - en_len);
 	}
 
@@ -94,8 +95,11 @@ static int __init ozhtty_i18n_init(void)
 {
 	int ret = ozhtty_kif_register(&ozhtty_ops);
 
-	pr_info("ozhtty-i18n: translation table registered (%zu entries)\n",
-		OZHTTY_TABLE_SIZE);
+	if (ret)
+		pr_err("ozhtty-i18n: register failed (%d)\n", ret);
+	else
+		pr_info("ozhtty-i18n: translation table registered (%zu entries)\n",
+			OZHTTY_TABLE_SIZE);
 	return ret;
 }
 module_init(ozhtty_i18n_init);

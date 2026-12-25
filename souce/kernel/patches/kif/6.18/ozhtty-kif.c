@@ -46,6 +46,9 @@ EXPORT_SYMBOL_GPL(ozhtty_kif_register);
 
 void ozhtty_kif_unregister(const struct ozhtty_kif_ops *ops)
 {
+	/* Only clear the slot if it still holds this registration. */
+	if (rcu_access_pointer(ozhtty_kif_ops) != ops)
+		return;
 	rcu_assign_pointer(ozhtty_kif_ops, NULL);
 	synchronize_rcu();
 }
@@ -87,9 +90,9 @@ static const struct ctl_table ozhtty_kif_sysctl[] = {
 	{
 		.procname	= "ozhtty_lang",
 		.data		= &ozhtty_kif_lang_active,
-		.maxlen		= sizeof(int),
+		.maxlen		= sizeof(bool),
 		.mode		= 0644,
-		.proc_handler	= proc_dointvec,
+		.proc_handler	= proc_dobool,
 	},
 };
 

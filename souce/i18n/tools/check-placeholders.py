@@ -12,10 +12,13 @@ import re
 import sys
 from pathlib import Path
 
-# printf-style specifier: flags/width/precision + conversion + optional $n
+# printf-style specifier:
+#   %[num$][flags][width][.precision][length]conversion
+# Kernel printk strings rely on length modifiers (%lu, %lX, %zu, %llu),
+# so they are part of the parsed specifier and of the comparison class.
 SPEC_RE = re.compile(
-    r"%(?:(\d+)\$)?[-+ #0]*(?:\d+|\*)?(?:\.(?:\d+|\*))?"
-    r"([diouxXeEfFgGaAcspn%])"
+    r"%(?:(\d+)\$)?([-+ #0']*)(\*|\d+)?(?:\.(\*|\d*))?"
+    r"(hh|ll|[hlLzjt])?([diouxXeEfFgGaAcspn%])"
 )
 
 # conversion classes that consume an argument, and their compatibility class
@@ -67,16 +70,30 @@ def _unquote(s):
 
 
 def spec_sequence(text):
-    """Return list of (class, num) for argument-consuming specifiers.
-    num is None unless explicitly numbered (%1$s); '%%' and '%n' skipped."""
+    """Return list of (class, num) for every argument consumed, in order.
+
+    The class carries the length modifier when present (e.g. "int/l"), so
+    %lu vs %u or %llu vs %lu are reported as mismatches.  A '*' width or
+    precision consumes an extra int argument; '%%' and '%n' are skipped.
+    num is None unless explicitly numbered (%1$s).
+    """
     out = []
     for m in SPEC_RE.finditer(text):
-        conv = m.group(2)
+        num, _flags, width, prec, length, conv = m.groups()
         if conv == "%" or conv == "n":
             continue
-        num = m.group(1)
         cls = ARG_CLASS.get(conv, conv)
-        out.append((cls, int(num) if num is not None else None))
+        if length:
+            cls = f"{cls}/{length}"
+        stars = (width == "*") + (prec == "*")
+        if num is None:
+            out.extend([("int", None)] * stars)
+            out.append((cls, None))
+        else:
+            # Numbered value parameter; dynamic width together with
+            # numbering is not verifiable, flag it distinctly.
+            out.extend([("*", None)] * stars)
+            out.append((cls, int(num)))
     return out
 
 
@@ -98,16 +115,20 @@ def check_entry(lineno, msgid, msgstr):
     def eff_classes(seq):
         """Classes in argument order: numbered specs sorted by their number,
         unnumbered specs keep textual order."""
-        if all(n is not None for _, n in seq):
+        if seq and all(n is not None for _, n in seq):
             return [c for c, _ in sorted(seq, key=lambda t: t[1])]
         return [c for c, _ in seq]
 
     if src_numbered or dst_numbered:
         for name, seq in (("msgid", src), ("msgstr", dst)):
-            if any(n is not None for _, n in seq) and \
-                    sorted(n for _, n in seq) != list(range(1, len(seq) + 1)):
-                problems.append(f"{name}: numbered specifier sequence invalid")
-                return problems
+            if any(n is not None for _, n in seq):
+                if any(n is None for _, n in seq):
+                    problems.append(
+                        f"{name}: mixed numbered and unnumbered specifiers")
+                    return problems
+                if sorted(n for _, n in seq) != list(range(1, len(seq) + 1)):
+                    problems.append(f"{name}: numbered specifier sequence invalid")
+                    return problems
         if eff_classes(dst) != eff_classes(src):
             problems.append(
                 f"argument classes mismatch: {eff_classes(dst)} != {eff_classes(src)}")
