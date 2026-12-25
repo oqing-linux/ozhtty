@@ -254,13 +254,15 @@ static size_t ozhtty_translate(char *buf, size_t len, size_t cap)
 	if (!len || !cap)
 		return len;
 
-	/* Strip the "[  timestamp] " prefix added by record_print_text(). */
+	/* Strip the "[  timestamp] " prefix added by record_print_text().
+	 * Drop at most the single separating space so that messages which
+	 * start with padding spaces still match their templates. */
 	if (line[0] == '[') {
 		end = memchr(line, ']', line_len);
 		if (end) {
 			size_t skip = (size_t)(end - line) + 1;
 
-			while (skip < line_len && line[skip] == ' ')
+			if (skip < line_len && line[skip] == ' ')
 				skip++;
 			line += skip;
 			line_len -= skip;

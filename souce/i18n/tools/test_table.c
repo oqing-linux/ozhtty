@@ -104,6 +104,17 @@ int main(void)
 	    "futex hash table entries: 512 (32768 bytes on 1 NUMA nodes, total 32 KiB, linear).\n",
 	    "futex 哈希表条目：512（32768 字节，共 1 个 NUMA 节点，合计 32 KiB，linear）。\n");
 
+	/* --- messages that themselves start with padding spaces --- */
+	chk("leading-space-plain",
+	    "  No soundcards found.\n",
+	    "  未找到声卡。\n");
+	chk("leading-space-timestamp",
+	    "[    0.000000]   No soundcards found.\n",
+	    "[    0.000000]   未找到声卡。\n");
+	chk("leading-space-node",
+	    "  node   0: [mem 0x0000000000000000-0x000000000009efff]\n",
+	    "  节点   0: [mem 0x0000000000000000-0x000000000009efff]\n");
+
 	/* --- generic leading-placeholder template --- */
 	chk("hash-table-generic",
 	    "Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)\n",
