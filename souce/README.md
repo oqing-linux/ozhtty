@@ -99,6 +99,7 @@ KIF config → KIF builtin → console-printk UTF-8」顺序应用，全部 `--f
   - 匹配对象是**已格式化**的 printk 文本（`vprintk_store` 用 `printk_sprint` 先完成 vsnprintf），
     故运行时按模板捕获占位符的格式化值，再按中文模板重排填入（支持 `%N$` 编号重排）
   - 首字面量字节分桶索引（256 桶）+ 以占位符开头的模板（如 `%s hash table entries`）走通用表
+  - 匹配前仅剥离 `[timestamp]` 后的单个分隔空格，消息自身前导缩进保留（如缩进 2 空的条目）
   - 逐条回退英文；输出超过 512 字节或缓冲区不足时保持原英文
 - 校验关卡：`i18n/tools/check-placeholders.py`（数量/类型/顺序、长度修饰符、`*` 宽度、`%N$` 重排）
 - 单元测试：`i18n/tools/test_table.c`（23 项：数字捕获、字符串锚定、编号重排、无匹配回退、容量保护）
@@ -119,6 +120,22 @@ make -C souce/i18n/src test    # 用户态匹配器单元测试
 | `console=tty0 console=ttyS0 panic=0`（无 `ozhtty.lang`） | 全英文（默认按需启用，文档 1.2） | 全英文 |
 
 注：英文原串未在 100 条表中的消息保持英文（如 `cfg80211`、`/dev/root` 等），属预期回退。
+
+### 运行时切换与 LKM 联动（2026-12-25，qemu + busybox initramfs）
+
+最小 initramfs 挂载 proc/sys/devtmpfs 后依次触发（`/dev/kmsg` 注入 `Command line: ...`）：
+
+| 步骤 | 操作 | 屏幕结果 |
+|---|---|---|
+| T1 | 启动带 `ozhtty.lang=zh_CN`，`cat /proc/sys/kernel/ozhtty_lang` = 1 | `命令行：zh-1`（内置表） |
+| T2 | `echo 0 > /proc/sys/kernel/ozhtty_lang`，读回 0 | `Command line: off-en`（英文，关闭生效） |
+| T3 | `echo 1 > /proc/sys/kernel/ozhtty_lang`，读回 1 | `命令行：zh-2`（重新启用） |
+| T4 | `insmod ozhtty_i18n.ko`（日志 registered 99 entries） | `命令行：zh-lkm`（模块表接管） |
+| T5 | `rmmod ozhtty_i18n`（日志 unregistered） | `命令行：zh-after-unload`（回退内置表） |
+
+串口 ttyS0 全程英文（含 panic/栈回溯），验证“帧缓冲中文、日志英文”。
+提示：qemu 默认 virtio-gpu 的 fbcon 延迟刷屏在 panic 后不再更新主机画面，
+panic 强制英文以串口日志为准（面板停在 T5），属 qemu 显示刷新限制。
 
 ## 构建环境备注（宿主缺依赖时）
 
@@ -145,5 +162,8 @@ cd i18n/src && make KBUILD_MODPOST_WARN=1   # 内核未完整构建时加 KBUILD
 - [x] cjktty 6.18.71 显示层补丁放入 `kernel/patches/cjktty/6.18/` 并合入补丁集
 - [x] 内置翻译表模式（`CONFIG_OZHTTY_KIF_BUILTIN`）+ `vt_console_print` UTF-8 解码
 - [x] 100 条启动翻译 + 生成器 + 单元测试 + qemu 验证（阶段一完成）
-- [ ] 阶段二：500 条扩展、`/proc/sys/kernel/ozhtty_lang` 运行时切换联动验证
+- [x] 时间戳前缀剥离只移除单个分隔空格，保留消息自身缩进（修复 `  No soundcards found.` 等条目）
+- [x] `/proc/sys/kernel/ozhtty_lang` 运行时切换 + LKM 加载/卸载回退联动验证（qemu initramfs）
+- [ ] 阶段二：500 条扩展（当前 100 条）
+- [ ] 阶段二：多级乱码回退与关键场景强制英文逻辑复核
 - [ ] 7.3 源码树与补丁（预留）
