@@ -8,12 +8,12 @@
  *     vt/fbcon console renders a record.
  *   - Serial consoles, netconsole, extended (kmsg/msgid) consoles and
  *     panic/oops output are never translated.  The panic guard lives at
- *     the call sites in printk.c / nbcon.c, where the context is known.
- *   - The nbcon atomic path is skipped (interrupt context, doc 5.2);
- *     the legacy path is translated in both contexts on purpose: the
- *     lookup is a lockless, allocation-free table read, which is
- *     atomic-safe, and early-boot messages otherwise would never be
- *     translated (stage-1 goal: Chinese boot output).
+ *     the call sites in printk.c / nbcon.c, where the context is known;
+ *     oops_in_progress, interrupt context and a kernel built without a
+ *     CJK font are rejected here (doc 5.1/5.2 forced-English rules).
+ *   - The nbcon atomic path is skipped at the call sites; legacy console
+ *     output in process context is translated, keeping early-boot logs
+ *     Chinese while interrupt-context logs stay in English.
  *   - All heavy logic (hash table, UTF-8 validation, fallback) lives in
  *     the loadable module; this file only owns the registration state,
  *     the language switch and the stable hook ABI.
@@ -24,11 +24,24 @@
 #include <linux/console.h>
 #include <linux/export.h>
 #include <linux/init.h>
+#include <linux/preempt.h>
+#include <linux/printk.h>
 #include <linux/rcupdate.h>
 #include <linux/string.h>
 #include <linux/sysctl.h>
 
 #include <linux/ozhtty-kif.h>
+
+/*
+ * Terminal capability detection (doc 5.1): a kernel built without any
+ * CJK-capable vt font cannot render Chinese glyphs, so translation is
+ * disabled globally rather than emitting unrenderable UTF-8.
+ */
+#if defined(CONFIG_FONT_CJK_16x16) || defined(CONFIG_FONT_CJK_32x32)
+#define OZHTTY_KIF_HAS_CJK_FONT	1
+#else
+#define OZHTTY_KIF_HAS_CJK_FONT	0
+#endif
 
 static bool ozhtty_kif_lang_active;
 
@@ -74,6 +87,10 @@ void ozhtty_kif_console_translate(char *buf, size_t cap, size_t *len,
 	const struct ozhtty_kif_ops *ops;
 
 	if (!ozhtty_kif_lang_active || *len == 0)
+		return;
+
+	/* Forced English: fatal dumps, interrupt context, no CJK font. */
+	if (!OZHTTY_KIF_HAS_CJK_FONT || oops_in_progress || in_interrupt())
 		return;
 
 	if (!ozhtty_console_is_vt(con))

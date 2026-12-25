@@ -141,6 +141,42 @@ int main(void)
 	chk_cap("cap-tiny", "Command line: x\n", 8);
 	chk_cap("cap-exact-fit", "SCSI subsystem initialized\n", 4);
 
+	/* --- UTF-8 validity guard used for translation output --- */
+	{
+		static const char ok1[] = "ASCII";
+		static const char ok2[] = "中文";
+		static const char bad_lone[] = { (char)0x80, 0 };
+		static const char bad_trunc[] = { (char)0xe4, (char)0xb8, 0 };
+		static const char bad_overlong[] = { (char)0xc0, (char)0x80, 0 };
+		static const char bad_surrogate[] = { (char)0xed, (char)0xa0, (char)0x80, 0 };
+		static const char bad_large[] = { (char)0xf5, (char)0x80, (char)0x80, (char)0x80, 0 };
+		static const struct {
+			const char *name;
+			const char *s;
+			size_t len;
+			bool want;
+		} u[] = {
+			{ "utf8-ascii", ok1, sizeof(ok1) - 1, true },
+			{ "utf8-cjk", ok2, sizeof(ok2) - 1, true },
+			{ "utf8-lone-cont", bad_lone, 1, false },
+			{ "utf8-truncated", bad_trunc, 2, false },
+			{ "utf8-overlong", bad_overlong, 2, false },
+			{ "utf8-surrogate", bad_surrogate, 3, false },
+			{ "utf8-out-of-range", bad_large, 4, false },
+		};
+		size_t k;
+
+		for (k = 0; k < sizeof(u) / sizeof(u[0]); k++) {
+			total++;
+			if (ozhtty_utf8_valid(u[k].s, u[k].len) != u[k].want) {
+				printf("FAIL %s\n", u[k].name);
+				fails++;
+			} else {
+				printf("ok   %s\n", u[k].name);
+			}
+		}
+	}
+
 	printf("\n%d/%d checks passed\n", total - fails, total);
 	return fails ? 1 : 0;
 }

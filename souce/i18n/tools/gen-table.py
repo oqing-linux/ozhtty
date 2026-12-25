@@ -152,6 +152,52 @@ def main(argv):
 
 
 RUNTIME_C = r'''
+/*
+ * Reject malformed UTF-8 in a rendered translation; the caller then falls
+ * back to the original English line (technical document 5.1).
+ */
+static bool ozhtty_utf8_valid(const char *s, size_t len)
+{
+	size_t i = 0;
+
+	while (i < len) {
+		unsigned char c = (unsigned char)s[i];
+		unsigned int cp;
+		size_t n, j;
+
+		if (c < 0x80) {
+			i++;
+			continue;
+		}
+		if (c >= 0xc2 && c <= 0xdf) {
+			n = 1;
+			cp = c & 0x1f;
+		} else if (c >= 0xe0 && c <= 0xef) {
+			n = 2;
+			cp = c & 0x0f;
+		} else if (c >= 0xf0 && c <= 0xf4) {
+			n = 3;
+			cp = c & 0x07;
+		} else {
+			return false;
+		}
+		if (i + n >= len)
+			return false;
+		for (j = 1; j <= n; j++) {
+			c = (unsigned char)s[i + j];
+			if ((c & 0xc0) != 0x80)
+				return false;
+			cp = (cp << 6) | (c & 0x3f);
+		}
+		if (n == 2 && (cp < 0x800 || (cp >= 0xd800 && cp <= 0xdfff)))
+			return false;
+		if (n == 3 && (cp < 0x10000 || cp > 0x10ffff))
+			return false;
+		i += n + 1;
+	}
+	return true;
+}
+
 static int ozhtty_tpl_match(const char *pat, size_t plen, size_t pi,
 			    const char *s, size_t slen, size_t si,
 			    struct ozhtty_tpl_span *spans, int *nspans)
@@ -317,6 +363,9 @@ static size_t ozhtty_translate(char *buf, size_t len, size_t cap)
 			}
 		}
 		if (k < olen)
+			continue;
+
+		if (!ozhtty_utf8_valid(tmp, o))
 			continue;
 
 		need = head + o;
