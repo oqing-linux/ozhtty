@@ -140,6 +140,36 @@ make -C souce/i18n/src test    # 用户态匹配器单元测试
 提示：qemu 默认 virtio-gpu 的 fbcon 延迟刷屏在 panic 后不再更新主机画面，
 panic 强制英文以串口日志为准（面板停在 T5），属 qemu 显示刷新限制。
 
+## 实体机测试（2026-12-25 起）
+
+qemu 锚定 config 缺少真机必备驱动，`kernel/configs/ozhtty.config` 已补充：
+
+- `NVME_CORE` / `BLK_DEV_NVME` =y（NVMe 固态挂根）
+- `DRM_SIMPLEDRM` / `FB_SIMPLE` =y（UEFI GOP 早期帧缓冲，GPU 驱动加载前先出 fbcon）
+- `DRM_AMDGPU` / `DRM_NOUVEAU` =m（AMD/NVIDIA 显卡，走发行版 initramfs）
+- Intel i915 已是 defconfig `=y`
+
+打包：
+
+```bash
+make -C souce/kernel/tree/linux-6.18.71 -j6 bindeb-pkg LOCALVERSION=-ozhtty DPKG_FLAGS=-d
+# DPKG_FLAGS=-d 跳过宿主 dpkg 依赖检查（debhelper/libelf-dev 等未安装时）
+# 产物在 souce/kernel/tree/*.deb（内核名 linux-image-6.18.71-ozhtty）
+```
+
+安装与启动（用户自行执行，保留原内核作为回退）：
+
+```bash
+sudo dpkg -i souce/kernel/tree/linux-image-6.18.71-ozhtty*.deb
+# initramfs 由发行版钩子自动生成；开机在 GRUB 选 "6.18.71-ozhtty"，
+# 编辑启动项在 linux 行末尾追加： ozhtty.lang=zh_CN
+```
+
+验证清单：开机日志中文（内置表即刻生效）、串口/SSH（dmesg 远程）仍英文、
+`cat /proc/sys/kernel/ozhtty_lang` 为 1、`echo 0 >` 后新日志回英文。
+风险提示：测试内核独立命名（-ozhtty），不覆盖发行版内核；如黑屏可从 GRUB
+回退原内核；旧 NVIDIA 专有驱动不可用（nouveau 为模块兜底，或用 simpledrm 基础显示）。
+
 ## 构建环境备注（宿主缺依赖时）
 
 宿主未装 `flex` / `bison` / `m4` / `libelf-dev`，目前从 WORK 的 mkosi 构建根借用
