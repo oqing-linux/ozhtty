@@ -149,13 +149,19 @@ qemu 锚定 config 缺少真机必备驱动，`kernel/configs/ozhtty.config` 已
 - `DRM_AMDGPU` / `DRM_NOUVEAU` =m（AMD/NVIDIA 显卡，走发行版 initramfs）
 - Intel i915 已是 defconfig `=y`
 
-打包：
+打包（宿主无 debhelper 时的可行路径，见 `souce/scripts/package-deb.sh`）：
 
 ```bash
-make -C souce/kernel/tree/linux-6.18.71 -j6 bindeb-pkg LOCALVERSION=-ozhtty DPKG_FLAGS=-d
-# DPKG_FLAGS=-d 跳过宿主 dpkg 依赖检查（debhelper/libelf-dev 等未安装时）
+make -C souce/kernel/tree/linux-6.18.71 -j6 bindeb-pkg LOCALVERSION=-ozhtty DPKG_FLAGS=-d \
+	|| { make -C souce/kernel/tree/linux-6.18.71 debian LOCALVERSION=-ozhtty && \
+	     souce/scripts/package-deb.sh souce/kernel/tree/linux-6.18.71; }
+# bindeb-pkg 需要 debhelper（dh_*），缺失时退化为 debian/ 元数据生成 + 手工打包
 # 产物在 souce/kernel/tree/*.deb（内核名 linux-image-6.18.71-ozhtty）
 ```
+
+首次打包实测：`bindeb-pkg` 因缺 debhelper 产出空包，改用
+`make debian` + `package-deb.sh` 成功产出 image/headers/libc-dev 三个 deb。
+qemu 冒烟测试通过（屏幕中文、串口英文）。
 
 安装与启动（用户自行执行，保留原内核作为回退）：
 
