@@ -93,7 +93,7 @@ souce/scripts/apply-kernel-patches.sh souce/kernel/tree/linux-6.18.71
 KIF config → KIF builtin → console-printk UTF-8」顺序应用，全部 `--fuzz=0 --batch --forward`，
 最后把生成的 `i18n/src/ozhtty_i18n_table.inc` 复制到 `kernel/printk/ozhtty-i18n-table.inc`。
 
-## 翻译表（阶段一 · 100 条）
+## 翻译表（阶段二进行中 · 256 条）
 
 - 术语表：`docs/terminology.md`（术语表先行，文档第 12 章）
 - 翻译目录：`i18n/po/ozhtty-zh_CN.po` —— 100 条，msgid 为内核原始格式模板（含 `%lu` 等），
@@ -161,7 +161,9 @@ cd i18n/src && make KBUILD_MODPOST_WARN=1   # 内核未完整构建时加 KBUILD
 
 ## 阶段二进展（2026-12-25）
 
-- 翻译表：100 / 500 条（待扩展）；当前 100 条在 qemu 启动日志 380 行中命中翻译 147 行
+- 翻译表：256 / 500 条（阶段二批次一 +156 条：启动日志剩余模板、挂载/文件系统、USB、报错路径）；
+  qemu 启动日志 380 行中命中翻译 299 行（约 79%）；剩余为 ACPI 表转储、panic/Oops 回溯
+  （按文档 5.2 强制英文）、BAR/ROM 资源转储、版权声明等按策略保留英文的内容
 - 强制英文（文档 5.2）：panic、Oops（`oops_in_progress`）、硬中断/软中断/NMI
   （`in_interrupt()`）、`CONFIG_FONT_CJK*` 缺失、串口/netconsole/extended console、
   nbcon atomic 路径
@@ -179,7 +181,8 @@ cd i18n/src && make KBUILD_MODPOST_WARN=1   # 内核未完整构建时加 KBUILD
 - [x] 时间戳前缀剥离只移除单个分隔空格，保留消息自身缩进（修复 `  No soundcards found.` 等条目）
 - [x] `/proc/sys/kernel/ozhtty_lang` 运行时切换 + LKM 加载/卸载回退联动验证（qemu initramfs）
 - [x] 阶段二：强制英文关键场景 + 输出 UTF-8 合法性校验（py 33/33 单测通过）
-- [ ] 阶段二：500 条扩展（当前 100 条）
+- [x] 阶段二批次一：+156 条（启动/挂载/USB/报错），启动日志翻译命中率 39% → 79%
+- [ ] 阶段二：500 条扩展（当前 256 条；批次二：USB 存储/网络/电源/更多文件系统错误）
 - [ ] 阶段二：字形缺失兜底验证
 - [ ] 阶段二：systemd / locale 全链路中文显示验证
 - [ ] 阶段二：物理机兼容性测试

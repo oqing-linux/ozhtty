@@ -410,3 +410,627 @@ msgstr "动态抢占：voluntary\n"
 #. src: kernel/time/clocksource.c:1220
 msgid "clocksource: %s: mask: 0x%llx max_cycles: 0x%llx, max_idle_ns: %lld ns\n"
 msgstr "clocksource: %1$s: 掩码: 0x%2$llx max_cycles: 0x%3$llx，max_idle_ns: %4$lld ns\n"
+
+#. src: init/version.c
+msgid "Linux version %s\n"
+msgstr "Linux 版本 %s\n"
+
+#. src: init/main.c:918
+msgid "Kernel command line: %s\n"
+msgstr "内核命令行: %s\n"
+
+#. src: arch/x86/kernel/e820.c:206
+msgid "BIOS-e820: [mem %s-%s] usable\n"
+msgstr "BIOS-e820: [mem %s-%s] 可用\n"
+
+#. src: arch/x86/kernel/e820.c:206
+msgid "BIOS-e820: [mem %s-%s] reserved\n"
+msgstr "BIOS-e820: [mem %s-%s] 保留\n"
+
+#. src: arch/x86/kernel/e820.c:206
+msgid "BIOS-e820: [mem %s-%s] ACPI data\n"
+msgstr "BIOS-e820: [mem %s-%s] ACPI 数据\n"
+
+#. src: arch/x86/kernel/e820.c:206
+msgid "BIOS-e820: [mem %s-%s] unusable\n"
+msgstr "BIOS-e820: [mem %s-%s] 不可用\n"
+
+#. src: arch/x86/kernel/e820.c:681
+msgid "[mem %s-%s] available for PCI devices\n"
+msgstr "[mem %s-%s] PCI 设备可用\n"
+
+#. src: arch/x86/mm/numa.c:208
+msgid "No NUMA configuration found\n"
+msgstr "未找到 NUMA 配置\n"
+
+#. src: arch/x86/mm/numa.c:208
+msgid "NUMA turned off\n"
+msgstr "NUMA 已关闭\n"
+
+#. src: mm/numa.c:25
+msgid "NODE_DATA(%d) allocated [mem %s-%s]\n"
+msgstr "已为 NODE_DATA(%d) 分配 [mem %s-%s]\n"
+
+#. src: mm/page_alloc.c:5901
+msgid "Fallback order for Node %d: %s\n"
+msgstr "节点 %d 的回退顺序: %s\n"
+
+#. src: mm/memory-tiers.c:401
+msgid "Demotion targets for Node %d: null\n"
+msgstr "节点 %d 的降级目标: 无\n"
+
+#. src: kernel/printk/printk.c:1144
+msgid "printk: log buffer data + meta data: %u + %zu = %zu bytes\n"
+msgstr "printk: 日志缓冲区数据 + 元数据: %u + %zu = %zu 字节\n"
+
+#. src: drivers/firmware/dmi_scan.c:627
+msgid "SMBIOS %d.%d present.\n"
+msgstr "SMBIOS %d.%d 存在。\n"
+
+#. src: drivers/firmware/dmi_scan.c:662
+msgid "SMBIOS %d.%d.%d present.\n"
+msgstr "SMBIOS %d.%d.%d 存在。\n"
+
+#. src: arch/x86/kernel/mpparse.c:580
+msgid "found SMP MP-table at [mem %s-%s]\n"
+msgstr "在 [mem %s-%s] 找到 SMP MP 表\n"
+
+#. src: arch/x86/kernel/tsc.c:655
+msgid "tsc: Fast TSC calibration using PIT\n"
+msgstr "tsc: 使用 PIT 快速校准 TSC\n"
+
+#. src: arch/x86/kernel/tsc.c:1481
+msgid "tsc: Detected %lu.%03lu MHz processor\n"
+msgstr "tsc: 检测到 %lu.%03lu MHz 处理器\n"
+
+#. src: arch/x86/kernel/tsc.c:1386
+msgid "tsc: Refined TSC clocksource calibration: %lu.%03lu MHz\n"
+msgstr "tsc: 精化 TSC 时钟源校准: %lu.%03lu MHz\n"
+
+#. src: arch/x86/kernel/cpu/mtrr/generic.c:737
+msgid "mtrr: your CPUs had inconsistent fixed MTRR settings\n"
+msgstr "mtrr: 各 CPU 的固定 MTRR 设置不一致\n"
+
+#. src: arch/x86/kernel/cpu/mtrr/generic.c:739
+msgid "mtrr: your CPUs had inconsistent variable MTRR settings\n"
+msgstr "mtrr: 各 CPU 的可变 MTRR 设置不一致\n"
+
+#. src: arch/x86/kernel/cpu/mtrr/generic.c:741
+msgid "mtrr: your CPUs had inconsistent MTRRdefType settings\n"
+msgstr "mtrr: 各 CPU 的 MTRRdefType 设置不一致\n"
+
+#. src: arch/x86/kernel/cpu/mtrr/generic.c:743
+msgid "mtrr: probably your BIOS does not setup all CPUs.\n"
+msgstr "mtrr: 可能是 BIOS 未对所有 CPU 完成设置。\n"
+
+#. src: arch/x86/kernel/cpu/mtrr/generic.c:744
+msgid "mtrr: corrected configuration.\n"
+msgstr "mtrr: 已修正配置。\n"
+
+#. src: arch/x86/kernel/fpu/xstate.c:819
+msgid "x86/fpu: x87 FPU will use %s\n"
+msgstr "x86/fpu: x87 FPU 将使用 %s\n"
+
+#. src: arch/x86/kernel/alternative.c
+msgid "Freeing SMP alternatives memory: %s\n"
+msgstr "释放 SMP alternatives 内存: %s\n"
+
+#. src: arch/x86/kernel/cpu/bugs.c:209
+msgid "mitigations: Enabled attack vectors: %s\n"
+msgstr "mitigations: 已启用的攻击面缓解: %s\n"
+
+#. src: arch/x86/kernel/cpu/bugs.c:1174
+msgid "Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization\n"
+msgstr "Spectre V1 : 缓解: usercopy/swapgs 屏障与 __user 指针清洗\n"
+
+#. src: arch/x86/kernel/cpu/bugs.c:2046
+msgid "Spectre V2 : Mitigation: %s\n"
+msgstr "Spectre V2 : 缓解措施: %s\n"
+
+#. src: arch/x86/kernel/cpu/bugs.c:2172
+msgid "Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT\n"
+msgstr "Spectre V2 : Spectre v2 / SpectreRSB: 在上下文切换和 VMEXIT 时填充 RSB\n"
+
+#. src: arch/x86/events/core.c:344
+msgid "Performance Events: PMU not available due to virtualization, using software events only.\n"
+msgstr "性能事件: PMU 因虚拟化不可用，仅使用软件事件。\n"
+
+#. src: arch/x86/events/core.c:346
+msgid "Performance Events: Broken PMU hardware detected, using software events only.\n"
+msgstr "性能事件: 检测到 PMU 硬件异常，仅使用软件事件。\n"
+
+#. src: arch/x86/events/core.c:2127
+msgid "Performance Events: no PMU driver, software events only.\n"
+msgstr "性能事件: 无 PMU 驱动，仅使用软件事件。\n"
+
+#. src: arch/x86/kernel/signal.c:225
+msgid "signal: max sigframe size: %lu\n"
+msgstr "signal: 最大信号帧大小: %lu\n"
+
+#. src: arch/x86/kernel/smpboot.c:620
+msgid "smpboot: Total of %d processors activated (%lu.%02lu BogoMIPS)\n"
+msgstr "smpboot: 共 %d 个处理器已激活（%lu.%02lu BogoMIPS）\n"
+
+#. src: arch/x86/kernel/apic/io_apic.c:2759
+msgid "IOAPIC[%d]: apic_id %d, version %d, address 0x%x, GSI %d-%d\n"
+msgstr "IOAPIC[%d]: apic_id %d，版本 %d，地址 0x%x，GSI %d-%d\n"
+
+#. src: arch/x86/kernel/apic/ipi.c:26
+msgid "IPI shorthand broadcast: enabled\n"
+msgstr "IPI 广播（shorthand）: 已启用\n"
+
+#. src: arch/x86/kernel/apic/ipi.c:26
+msgid "IPI shorthand broadcast: disabled\n"
+msgstr "IPI 广播（shorthand）: 已禁用\n"
+
+#. src: kernel/exit.c:868
+msgid "%s (%d) used greatest stack depth: %lu bytes left\n"
+msgstr "%s (%d) 已触及最大栈深度，剩余 %lu 字节\n"
+
+#. src: arch/x86/kernel/cpu/topology.c:503
+msgid "CPU topo: Max. logical packages: %3u\n"
+msgstr "CPU 拓扑: 最大逻辑封装数: %3u\n"
+
+#. src: arch/x86/kernel/cpu/topology.c:504
+msgid "CPU topo: Max. logical dies:     %3u\n"
+msgstr "CPU 拓扑: 最大逻辑 die 数: %3u\n"
+
+#. src: arch/x86/kernel/cpu/topology.c:505
+msgid "CPU topo: Max. dies per package: %3u\n"
+msgstr "CPU 拓扑: 每封装最大 die 数: %3u\n"
+
+#. src: arch/x86/kernel/cpu/topology.c:514
+msgid "CPU topo: Max. threads per core: %3u\n"
+msgstr "CPU 拓扑: 每核心最大线程数: %3u\n"
+
+#. src: arch/x86/kernel/cpu/topology.c:518
+msgid "CPU topo: Num. cores per package:   %3u\n"
+msgstr "CPU 拓扑: 每封装核心数: %3u\n"
+
+#. src: arch/x86/kernel/cpu/topology.c:520
+msgid "CPU topo: Num. threads per package: %3u\n"
+msgstr "CPU 拓扑: 每封装线程数: %3u\n"
+
+#. src: drivers/acpi/tables.c:747
+msgid "ACPI: Reserving %s table memory at [mem 0x%x-0x%x]\n"
+msgstr "ACPI: 为 %s 表预留内存 [mem 0x%x-0x%x]\n"
+
+#. src: drivers/acpi/bus.c:1306
+msgid "ACPI: Using %s for interrupt routing\n"
+msgstr "ACPI: 使用 %s 进行中断路由\n"
+
+#. src: drivers/acpi/sleep.c
+msgid "ACPI: PM: (supports %s)\n"
+msgstr "ACPI: PM:（支持 %s）\n"
+
+#. src: arch/x86/pci/acpi.c
+msgid "PCI: Using host bridge windows from ACPI; if necessary, use \"pci=%s\" and report a bug\n"
+msgstr "PCI: 使用来自 ACPI 的主机桥窗口；如有必要，使用 \"pci=%s\" 并报告缺陷\n"
+
+#. src: arch/x86/pci/acpi.c
+msgid "PCI: Using E820 reservations for host bridge windows\n"
+msgstr "PCI: 使用 E820 保留区作为主机桥窗口\n"
+
+#. src: drivers/acpi/pci_root.c
+msgid "ACPI: PCI Root Bridge [%s] (domain %s [bus %s-%s])\n"
+msgstr "ACPI: PCI 根桥 [%s]（domain %s [bus %s-%s]）\n"
+
+#. src: drivers/acpi/pci_root.c:581
+msgid "acpi %s: _OSC: OS supports [%s]\n"
+msgstr "acpi %s: _OSC: 操作系统支持 [%s]\n"
+
+#. src: drivers/acpi/pci_root.c:551
+msgid "acpi %s: _OSC: not requesting OS control; OS requires [%s]\n"
+msgstr "acpi %s: _OSC: 不请求操作系统接管；操作系统要求 [%s]\n"
+
+#. src: arch/x86/pci/acpi.c:424
+msgid "acpi %s: fail to add MMCONFIG information, can't access extended configuration space under this bridge\n"
+msgstr "acpi %s: 添加 MMCONFIG 信息失败，无法访问此桥下的扩展配置空间\n"
+
+#. src: drivers/acpi/pci_link.c:593
+msgid "ACPI: %s: Enabled at IRQ %d\n"
+msgstr "ACPI: %s: 已在 IRQ %d 启用\n"
+
+#. src: drivers/acpi/button.c
+msgid "ACPI: button: Power Button [%s]\n"
+msgstr "ACPI: button: 电源按钮 [%s]\n"
+
+#. src: drivers/pci/probe.c:1116
+msgid "pci_bus %s: root bus resource %s\n"
+msgstr "pci_bus %s: 根总线资源 %s\n"
+
+#. src: drivers/pci/setup-bus.c:1838
+msgid "pci_bus %s: resource %d %s\n"
+msgstr "pci_bus %s: 资源 %d %s\n"
+
+#. src: drivers/pci/probe.c:2066
+msgid "pci %s: [%s] type %s class %s conventional PCI endpoint\n"
+msgstr "pci %s: [%s] type %s class %s 常规 PCI 端点\n"
+
+#. src: drivers/pci/probe.c:1987
+msgid "pci %s: [%s] type %s class %s conventional PCI bridge\n"
+msgstr "pci %s: [%s] type %s class %s 常规 PCI 桥\n"
+
+#. src: drivers/pci/probe.c:1966
+msgid "pci %s: [%s] type %s class %s PCIe Endpoint\n"
+msgstr "pci %s: [%s] type %s class %s PCIe 端点\n"
+
+#. src: drivers/pci/probe.c:1970
+msgid "pci %s: [%s] type %s class %s PCIe Root Port\n"
+msgstr "pci %s: [%s] type %s class %s PCIe 根端口\n"
+
+#. src: drivers/pci/probe.c:2109
+msgid "pci %s: BAR %d %s: legacy IDE quirk\n"
+msgstr "pci %s: BAR %d %s: 旧式 IDE 兼容（quirk）\n"
+
+#. src: drivers/pci/quirks.c:684
+msgid "pci %s: quirk: %s claimed by %s\n"
+msgstr "pci %s: quirk: %s 被 %s 占用\n"
+
+#. src: arch/x86/pci/fixup.c:394
+msgid "pci %s: Video device with shadowed ROM at %s\n"
+msgstr "pci %s: 视频设备带遮蔽 ROM，位于 %s\n"
+
+#. src: drivers/pci/quirks.c:331
+msgid "%s: PIIX3: Enabling Passive Release\n"
+msgstr "%s: PIIX3: 启用被动释放\n"
+
+#. src: drivers/pci/quirks.c:418
+msgid "%s: Limiting direct PCI/PCI transfers\n"
+msgstr "%s: 限制直接 PCI/PCI 传输\n"
+
+#. src: drivers/pci/quirks.c:286
+msgid "PCI: CLS %u bytes, default %u\n"
+msgstr "PCI: CLS %u 字节，默认 %u\n"
+
+#. src: drivers/pci/vgaarb.c:790
+msgid "%s: vgaarb: setting as boot VGA device%s\n"
+msgstr "%s: vgaarb: 设为启动 VGA 设备%s\n"
+
+#. src: drivers/pci/vgaarb.c:676
+msgid "%s: vgaarb: bridge control possible\n"
+msgstr "%s: vgaarb: 支持桥控制\n"
+
+#. src: drivers/pci/vgaarb.c:721
+msgid "%s: vgaarb: no bridge control possible\n"
+msgstr "%s: vgaarb: 不支持桥控制\n"
+
+#. src: drivers/pci/vgaarb.c:801
+msgid "%s: vgaarb: VGA device added: decodes=%s,owns=%s,locks=%s\n"
+msgstr "%s: vgaarb: VGA 设备已添加: decodes=%s,owns=%s,locks=%s\n"
+
+#. src: drivers/pci/vgaarb.c:173
+msgid "%s: vgaarb: deactivate vga console\n"
+msgstr "%s: vgaarb: 停用 VGA 控制台\n"
+
+#. src: drivers/pci/vgaarb.c:1528
+msgid "vgaarb: loaded\n"
+msgstr "vgaarb: 已加载\n"
+
+#. src: drivers/iommu/iommu.c:220
+msgid "iommu: Default domain type: %s%s\n"
+msgstr "iommu: 默认域类型: %s%s\n"
+
+#. src: drivers/iommu/iommu.c:226
+msgid "iommu: DMA domain TLB invalidation policy: %s mode%s\n"
+msgstr "iommu: DMA 域 TLB 失效策略: %s 模式%s\n"
+
+#. src: net/ipv4/tcp.c
+msgid "TCP: Hash tables configured (established %u bind %u)\n"
+msgstr "TCP: 哈希表已配置（established %u bind %u）\n"
+
+#. src: net/netlabel/netlabel_kapi.c:1524
+msgid "NetLabel: Initializing\n"
+msgstr "NetLabel: 正在初始化\n"
+
+#. src: net/netlabel/netlabel_kapi.c:1525
+msgid "NetLabel:  domain hash size = %u\n"
+msgstr "NetLabel:  域哈希表大小 = %u\n"
+
+#. src: net/netlabel/netlabel_kapi.c:1527
+msgid "NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO\n"
+msgstr "NetLabel:  协议 = UNLABELED CIPSOv4 CALIPSO\n"
+
+#. src: net/netlabel/netlabel_kapi.c:1544
+msgid "NetLabel:  unlabeled traffic allowed by default\n"
+msgstr "NetLabel:  默认允许未标记流量\n"
+
+#. src: net/xfrm/xfrm_user.c:4296
+msgid "Initializing XFRM netlink socket\n"
+msgstr "正在初始化 XFRM netlink 套接字\n"
+
+#. src: net/ipv6/seg6.c:528
+msgid "Segment Routing with IPv6\n"
+msgstr "IPv6 分段路由\n"
+
+#. src: net/ipv6/ioam6.c:1043
+msgid "In-situ OAM (IOAM) with IPv6\n"
+msgstr "IPv6 带内 OAM（IOAM）\n"
+
+#. src: net/ipv6/sit.c:1903
+msgid "sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver\n"
+msgstr "sit: IPv4 上的 IPv6/IPv4/MPLS 隧道驱动\n"
+
+#. src: net/9p/mod.c:188
+msgid "9pnet: Installing 9P2000 support\n"
+msgstr "9pnet: 正在安装 9P2000 支持\n"
+
+#. src: fs/9p/v9fs.c:700
+msgid "9p: Installing v9fs 9p2000 file system support\n"
+msgstr "9p: 正在安装 v9fs 9p2000 文件系统支持\n"
+
+#. src: drivers/usb/core/driver.c:1015
+msgid "usbcore: registered new device driver %s\n"
+msgstr "usbcore: 已注册新的设备驱动 %s\n"
+
+#. src: drivers/usb/core/hcd.c:910
+msgid "%s: new USB bus registered, assigned bus number %d\n"
+msgstr "%s: 新 USB 总线已注册，分配总线号 %d\n"
+
+#. src: drivers/usb/core/hcd.c:2851
+msgid "%s: xHCI Host Controller\n"
+msgstr "%s: xHCI 主机控制器\n"
+
+#. src: drivers/usb/core/hcd.c:2851
+msgid "%s: UHCI Host Controller\n"
+msgstr "%s: UHCI 主机控制器\n"
+
+#. src: drivers/usb/core/hub.c:1973
+msgid "%s: USB hub found\n"
+msgstr "%s: 找到 USB 集线器\n"
+
+#. src: drivers/usb/core/hub.c:1536
+msgid "%s: %d ports detected\n"
+msgstr "%s: 检测到 %d 个端口\n"
+
+#. src: drivers/usb/core/hub.c:1536
+msgid "%s: 1 port detected\n"
+msgstr "%s: 检测到 1 个端口\n"
+
+#. src: drivers/usb/core/hub.c:5006
+msgid "usb %s: new %s USB device number %d using %s\n"
+msgstr "usb %s: 新的 %s USB 设备，编号 %d，使用 %s\n"
+
+#. src: drivers/usb/core/hub.c:5098
+msgid "usb %s: new %s%s%s USB device number %d using %s\n"
+msgstr "usb %s: 新的 %s%s%s USB 设备，编号 %d，使用 %s\n"
+
+#. src: drivers/ata/libata-transport.c:356
+msgid "ata%d: found unknown device (class %d)\n"
+msgstr "ata%d: 发现未知设备（class %d）\n"
+
+#. src: drivers/ata/libata-core.c:3343
+msgid "ata%d: SATA link up %s (SStatus %s SControl %s)\n"
+msgstr "ata%d: SATA 链路已连接 %s（SStatus %s SControl %s）\n"
+
+#. src: drivers/scsi/sg.c:1542
+msgid "%s: Attached scsi generic sg%d type %d\n"
+msgstr "%s: 已挂接 SCSI 通用设备 sg%d（type %d）\n"
+
+#. src: block/bsg.c:268
+msgid "Block layer SCSI generic (bsg) driver version %s loaded (major %d)\n"
+msgstr "块层 SCSI 通用（bsg）驱动 版本 %s 已加载（主设备号 %d）\n"
+
+#. src: drivers/net/ethernet/intel/e100.c:3183
+msgid "e100: Intel(R) PRO/100 Network Driver\n"
+msgstr "e100: Intel(R) PRO/100 网络驱动\n"
+
+#. src: drivers/net/ethernet/intel/e1000/e1000_main.c:220
+msgid "e1000: Intel(R) PRO/1000 Network Driver\n"
+msgstr "e1000: Intel(R) PRO/1000 网络驱动\n"
+
+#. src: drivers/net/ethernet/intel/e1000e/netdev.c:7968
+msgid "e1000e: Intel(R) PRO/1000 Network Driver\n"
+msgstr "e1000e: Intel(R) PRO/1000 网络驱动\n"
+
+#. src: drivers/net/ethernet/intel/e1000/e1000_main.c:1214
+msgid "e1000 %s eth%d: Intel(R) PRO/1000 Network Connection\n"
+msgstr "e1000 %s eth%d: Intel(R) PRO/1000 网络连接\n"
+
+#. src: drivers/net/ethernet/marvell/sky2.c:5144
+msgid "sky2: driver version %s\n"
+msgstr "sky2: 驱动版本 %s\n"
+
+#. src: drivers/input/input.c:2370
+msgid "input: Power Button as %s\n"
+msgstr "input: 电源按钮（%s）\n"
+
+#. src: drivers/input/input.c:2370
+msgid "input: AT Translated Set 2 keyboard as %s\n"
+msgstr "input: AT Translated Set 2 键盘（%s）\n"
+
+#. src: drivers/input/input.c:2370
+msgid "input: ImExPS/2 Generic Explorer Mouse as %s\n"
+msgstr "input: ImExPS/2 通用 Explorer 鼠标（%s）\n"
+
+#. src: drivers/input/serio/i8042.c:1414
+msgid "serio: i8042 KBD port at %s irq %d\n"
+msgstr "serio: i8042 键盘端口 %s，irq %d\n"
+
+#. src: drivers/input/serio/i8042.c:1414
+msgid "serio: i8042 AUX port at %s irq %d\n"
+msgstr "serio: i8042 辅助（鼠标）端口 %s，irq %d\n"
+
+#. src: drivers/tty/serial/serial_core.c:2527
+msgid "%s: ttyS%d at %s (irq = %d, base_baud = %d) is a %s\n"
+msgstr "%s: ttyS%d 位于 %s（irq = %d，base_baud = %d），为 %s\n"
+
+#. src: drivers/rtc/rtc-cmos.c:864
+msgid "%s: RTC can wake from S4\n"
+msgstr "%s: RTC 可从 S4 唤醒\n"
+
+#. src: drivers/rtc/rtc-cmos.c:1120
+msgid "%s: alarms up to one day%s, %d bytes nvram%s\n"
+msgstr "%s: 闹钟最长一天%s，%d 字节 NVRAM%s\n"
+
+#. src: drivers/rtc/rtc-cmos.c:1120
+msgid "%s: alarms up to one month%s, %d bytes nvram%s\n"
+msgstr "%s: 闹钟最长一月%s，%d 字节 NVRAM%s\n"
+
+#. src: drivers/rtc/rtc-cmos.c:1120
+msgid "%s: alarms up to one year%s, %d bytes nvram%s\n"
+msgstr "%s: 闹钟最长一年%s，%d 字节 NVRAM%s\n"
+
+#. src: drivers/rtc/rtc-cmos.c:1120
+msgid "%s: no alarms%s, %d bytes nvram%s\n"
+msgstr "%s: 无闹钟%s，%d 字节 NVRAM%s\n"
+
+#. src: drivers/rtc/class.c
+msgid "%s: registered as rtc%d\n"
+msgstr "%s: 已注册为 rtc%d\n"
+
+#. src: drivers/gpu/drm/virtio/virtgpu_drv.c:62
+msgid "[drm] pci: virtio-vga detected at %s\n"
+msgstr "[drm] pci: 检测到 virtio-vga，位于 %s\n"
+
+#. src: drivers/gpu/drm/virtio/virtgpu_drv.c:62
+msgid "[drm] pci: virtio-gpu-pci detected at %s\n"
+msgstr "[drm] pci: 检测到 virtio-gpu-pci，位于 %s\n"
+
+#. src: drivers/gpu/drm/virtio/virtgpu_kms.c:237
+msgid "[drm] number of scanouts: %d\n"
+msgstr "[drm] 扫描输出数量: %d\n"
+
+#. src: drivers/gpu/drm/virtio/virtgpu_kms.c:242
+msgid "[drm] number of cap sets: %d\n"
+msgstr "[drm] 能力集数量: %d\n"
+
+#. src: drivers/gpu/drm/drm_drv.c:1113
+msgid "[drm] Initialized %s %d.%d.%d for %s on minor %d\n"
+msgstr "[drm] 已初始化 %s %d.%d.%d（%s，次设备号 %d）\n"
+
+#. src: drivers/video/fbdev/core/fbcon.c:3081
+msgid "fbcon: %s (fb%d) is primary device\n"
+msgstr "fbcon: %s (fb%d) 为主显示设备\n"
+
+#. src: drivers/gpu/drm/drm_fb_helper.c:1826
+msgid "%s: [drm] fb%d: %s frame buffer device\n"
+msgstr "%s: [drm] fb%d: %s 帧缓冲设备\n"
+
+#. src: drivers/char/hpet.c
+msgid "hpet%d: at MMIO %s, IRQs %s\n"
+msgstr "hpet%d: 位于 MMIO %s，IRQs %s\n"
+
+#. src: drivers/char/hpet.c:878
+msgid "hpet%d: %d comparators, %d-bit %d.%d MHz counter\n"
+msgstr "hpet%d: %d 个比较器，%d 位 %d.%d MHz 计数器\n"
+
+#. src: drivers/pps/pps.c:489
+msgid "pps_core: LinuxPPS API ver. %d registered\n"
+msgstr "pps_core: LinuxPPS API 版本 %d 已注册\n"
+
+#. src: security/keys/key.c:1330
+msgid "Key type %s registered\n"
+msgstr "密钥类型 %s 已注册\n"
+
+#. src: crypto/asymmetric_keys/asymmetric_type.c:644
+msgid "Asymmetric key parser '%s' registered\n"
+msgstr "非对称密钥解析器 '%s' 已注册\n"
+
+#. src: crypto/asymmetric_keys/asymmetric_type.c:635
+msgid "Asymmetric key parser '%s' already registered\n"
+msgstr "非对称密钥解析器 '%s' 已存在\n"
+
+#. src: fs/nfs/nfs4idmap.c:204
+msgid "NFS: Registering the %s key type\n"
+msgstr "NFS: 注册 %s 密钥类型\n"
+
+#. src: drivers/md/dm-ioctl.c:2220
+msgid "device-mapper: ioctl: %d.%d.%d%s initialised: %s\n"
+msgstr "device-mapper: ioctl: %d.%d.%d%s 已初始化: %s\n"
+
+#. src: drivers/hid/usbhid/hid-core.c:44
+msgid "usbhid: USB HID core driver\n"
+msgstr "usbhid: USB HID 核心驱动\n"
+
+#. src: drivers/cpufreq/amd-pstate.c:2122
+msgid "amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled\n"
+msgstr "amd_pstate: SBIOS 中无 _CPC 对象或 ACPI 已禁用\n"
+
+#. src: drivers/cdrom/cdrom.c:596
+msgid "cdrom: Uniform CD-ROM driver Revision: %s\n"
+msgstr "cdrom: Uniform CD-ROM 驱动 版本: %s\n"
+
+#. src: drivers/cdrom/cdrom.c:3724
+msgid "cdrom: Uniform CD-ROM driver unloaded\n"
+msgstr "cdrom: Uniform CD-ROM 驱动已卸载\n"
+
+#. src: init/do_mounts.c:173
+msgid "VFS: Mounted root (%s filesystem) readonly on device %u:%u.\n"
+msgstr "VFS: 已以只读方式挂载根文件系统（%s），设备 %u:%u。\n"
+
+#. src: init/do_mounts.c:173
+msgid "VFS: Mounted root (%s filesystem) on device %u:%u.\n"
+msgstr "VFS: 已挂载根文件系统（%s），设备 %u:%u。\n"
+
+#. src: init/do_mounts.c:220
+msgid "VFS: Cannot open root device \"%s\" or %s: error %d\n"
+msgstr "VFS: 无法打开根设备 \"%s\" 或 %s: 错误 %d\n"
+
+#. src: init/do_mounts.c:222
+msgid "Please append a correct \"root=\" boot option; here are the available partitions:\n"
+msgstr "请追加正确的 \"root=\" 启动选项；以下是可用分区：\n"
+
+#. src: init/do_mounts.c:230
+msgid "List of all bdev filesystems:\n"
+msgstr "所有块设备文件系统列表：\n"
+
+#. src: fs/super.c:1690
+msgid "%s: Can't lookup blockdev\n"
+msgstr "%s: 无法查找块设备\n"
+
+#. src: drivers/base/devtmpfs.c:426
+msgid "devtmpfs: mounted\n"
+msgstr "devtmpfs: 已挂载\n"
+
+#. src: init/main.c:1580
+msgid "check access for rdinit=%s failed: %d, ignoring\n"
+msgstr "检查 rdinit=%s 访问失败: %d，忽略\n"
+
+#. src: fs/ext4/super.c:5108
+msgid "EXT4-fs (%s): VFS: Can't find ext4 filesystem\n"
+msgstr "EXT4-fs (%s): VFS: 找不到 ext4 文件系统\n"
+
+#. src: fs/ext4/super.c:5653
+msgid "EXT4-fs (%s): recovery complete\n"
+msgstr "EXT4-fs (%s): 恢复完成\n"
+
+#. src: fs/ext4/super.c:5784
+msgid "EXT4-fs (%s): mounted filesystem %s %s with ordered data mode. Quota mode: %s.\n"
+msgstr "EXT4-fs (%s): 已挂载文件系统 %s %s（有序数据模式）。配额模式: %s。\n"
+
+#. src: fs/ext4/super.c:5784
+msgid "EXT4-fs (%s): mounted filesystem %s %s with writeback data mode. Quota mode: %s.\n"
+msgstr "EXT4-fs (%s): 已挂载文件系统 %s %s（回写数据模式）。配额模式: %s。\n"
+
+#. src: fs/ext4/super.c:5784
+msgid "EXT4-fs (%s): mounted filesystem %s %s with journalled data mode. Quota mode: %s.\n"
+msgstr "EXT4-fs (%s): 已挂载文件系统 %s %s（日志数据模式）。配额模式: %s。\n"
+
+#. src: fs/ext4/super.c:5784
+msgid "EXT4-fs (%s): mounted filesystem %s %s without journal. Quota mode: %s.\n"
+msgstr "EXT4-fs (%s): 已挂载文件系统 %s %s（无日志）。配额模式: %s。\n"
+
+#. src: kernel/system_keyring.c
+msgid "Initialise system trusted keyrings\n"
+msgstr "初始化系统受信任密钥环\n"
+
+#. src: kernel/system_keyring.c
+msgid "Loading compiled-in X.509 certificates\n"
+msgstr "正在加载编译内置的 X.509 证书\n"
+
+#. src: security/integrity/digsig.c:185
+msgid "Loaded X.509 cert '%s'\n"
+msgstr "已加载 X.509 证书 '%s'\n"
+
+#. src: net/wireless/reg.c:761
+msgid "cfg80211: Loading compiled-in X.509 certificates for regulatory database\n"
+msgstr "cfg80211: 正在加载 regulatory 数据库的编译内置 X.509 证书\n"
+
+#. src: net/wireless/reg.c:1016
+msgid "cfg80211: failed to load regulatory.db\n"
+msgstr "cfg80211: 加载 regulatory.db 失败\n"
+
+#. src: drivers/base/firmware_loader/main.c:903
+msgid "%s: Direct firmware load for %s failed with error %d\n"
+msgstr "%s: 直接加载固件 %s 失败，错误码 %d\n"
