@@ -21,13 +21,10 @@ tar xf linux-6.18.71.tar.xz -C kernel/tree/
 | `kernel/patches/cjktty/<版本>/` | CJKTTY 显示层补丁（帧缓冲中文渲染） |
 | `kernel/patches/kif/<版本>/` | KIF 翻译框架：printk 控制台输出路径挂钩点补丁 |
 | `kernel/tree/<版本>/` | 解包的内核源码树（git-ignored，构建/打补丁用） |
-| `kernel/tree/sourcepkg/` | 上游源码包原件（tarball / `.dsc` 等，git-ignored） |
 | `kernel/configs/` | 内核 config 片段（`CONFIG_OZHTTY_KIF`、`CONFIG_FONT_CJK_*` 等） |
 | `i18n/src/` | `ozhtty-i18n` 翻译模块（LKM）源码 |
 | `i18n/po/` | 翻译表（PO/JSON，英文原串 → 中文） |
 | `i18n/tools/` | 翻译表占位符静态校验脚本（构建时强制） |
-| `fonts/cjktty/` | 16x16/32x32 点阵字库（含许可证说明） |
-| `fonts/fallback/` | Plan B：层峦同音归并 PSF2 字体 |
 | `scripts/` | 构建/打包/校验脚本 |
 | `docs/` | 开发文档（kernel-changes、术语表等） |
 
@@ -36,7 +33,6 @@ tar xf linux-6.18.71.tar.xz -C kernel/tree/
 | 版本 | 角色 | 说明 |
 |------|------|------|
 | **6.18.71** | **主锚点（kernel.org 原版）** | 2026-12-23 发布，6.18 LTS 分支（维护至 2028-12），含 CVE-2026-98432 等修复；不再背负 Debian 私有补丁（Debian 官方不维护 6.18.y） |
-| 6.18.15 | 历史基线（已淘汰） | 原 Debian trixie-backports 源码包，落后 56 个点版本，仅 sourcepkg 留档 |
 | 7.3 | 预留跟踪 | 2026 LTS（至 2028-10）；cjktty 7.x 补丁尚新，待成熟后迁移 |
 
 ## 内核树状态
