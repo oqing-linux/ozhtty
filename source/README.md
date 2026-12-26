@@ -21,11 +21,11 @@ tar xf linux-6.18.71.tar.xz -C kernel/tree/
 
 | 目录 | 职责 |
 |------|------|
-| `kernel/patches/series/<major.minor>` | 各系列补丁应用清单（按顺序列补丁相对路径） |
-| `kernel/patches/cjktty/common/` | 跨版本共用的大补丁（16x16 / 32x32 字体数据、字体头注释修复） |
-| `kernel/patches/cjktty/<版本>/` | 各系列 cjktty 代码补丁 + `ozhtty-console-printk-utf8.patch` |
-| `kernel/patches/kif/common/` | KIF 规范 C 源码（`ozhtty-kif.h/.c`、`ozhtty-kif-builtin.c`），脚本直接拷入内核树 |
-| `kernel/patches/kif/<版本>/` | 各系列 KIF 薄挂钩补丁（printk/nbcon/vt/Makefile/Kconfig/文档/MAINTAINERS） |
+| `../ozhtty/series/<major.minor>` | 各系列补丁应用清单（按顺序列补丁相对路径） |
+| `../ozhtty/cjktty/common/` | 跨版本共用的大补丁（16x16 / 32x32 字体数据、字体头注释修复） |
+| `../ozhtty/cjktty/<版本>/` | 各系列 cjktty 代码补丁 + `ozhtty-console-printk-utf8.patch` |
+| `../ozhtty/kif/common/` | KIF 规范 C 源码（`ozhtty-kif.h/.c`、`ozhtty-kif-builtin.c`），脚本直接拷入内核树 |
+| `../ozhtty/kif/<版本>/` | 各系列 KIF 薄挂钩补丁（printk/nbcon/vt/Makefile/Kconfig/文档/MAINTAINERS） |
 | `kernel/tree/<版本>/` | 解包的内核源码树（git-ignored，构建/打补丁用） |
 | `kernel/configs/` | 内核 config 片段（`CONFIG_OZHTTY_KIF`、`CONFIG_FONT_CJK_*` 等） |
 | `i18n/src/` | `ozhtty-i18n` 翻译模块（LKM）源码 |
@@ -54,7 +54,7 @@ tar xf linux-6.18.71.tar.xz -C kernel/tree/
 
 ### 跨版本干净树验证（2026-12-26，`kernel/tree/clean/`，git-ignored）
 
-三个系列的补丁清单 `kernel/patches/series/<major.minor>` 均在全新解包的 kernel.org
+三个系列的补丁清单 `../ozhtty/series/<major.minor>` 均在全新解包的 kernel.org
 原版树上以 `--fuzz=0` 干净应用，并按 `x86_64_defconfig` + `ozhtty.config` 配置
 （`OZHTTY_KIF=y`、`OZHTTY_KIF_BUILTIN=y`、`FONT_CJK_16x16=y`、`FONT_CJK_32x32=y`）后
 完整编译出 `vmlinux` + `arch/x86/boot/bzImage`（含内置翻译表的 `ozhtty-kif-builtin.o`
@@ -68,7 +68,7 @@ tar xf linux-6.18.71.tar.xz -C kernel/tree/
 
 `kernel/tree/clean/` 只是本地验证副本（git-ignored），不随仓库提交。
 
-## KIF 补丁（`kernel/patches/kif/common/` + `kif/<版本>/`）
+## KIF 补丁（`../ozhtty/kif/common/` + `kif/<版本>/`）
 
 版本无关的 C 源码放在 `kif/common/`，由 `apply-kernel-patches.sh` 直接拷入内核树
 （`include/linux/ozhtty-kif.h`、`kernel/printk/ozhtty-kif.c`、
@@ -104,7 +104,7 @@ tar xf linux-6.18.71.tar.xz -C kernel/tree/
 - 终端能力检测：内核未编入 CJK 字体（`CONFIG_FONT_CJK_16x16/32x32` 均无）时全局禁用翻译
 - 翻译输出做 UTF-8 合法性校验，非法则回退英文（文档 5.1）
 
-## CJKTTY 显示层补丁（`kernel/patches/cjktty/common/` + `cjktty/<版本>/`）
+## CJKTTY 显示层补丁（`../ozhtty/cjktty/common/` + `cjktty/<版本>/`）
 
 上游 gentoo-zh/cjktty-patches 明确支持 6.18.71（SUPPORTED.md 标注测试通过），采用拆分式补丁。
 跨版本不变的字体数据补丁放在 `cjktty/common/`，代码补丁按内核系列放在 `cjktty/<版本>/`：
@@ -119,7 +119,7 @@ tar xf linux-6.18.71.tar.xz -C kernel/tree/
 
 补充说明：
 
-- 每个系列的完整顺序由 `kernel/patches/series/<major.minor>`（`6.12` / `6.18` / `7.3`）定义
+- 每个系列的完整顺序由 `../ozhtty/series/<major.minor>`（`6.12` / `6.18` / `7.3`）定义
 - 6.18 上游代码补丁基于 6.18.63 生成，在 6.18.71 上以 `--fuzz=0` 应用成功（仅行偏移：vt.c +2、fbcon.c +29 行等，无 reject）
 - 字体头补丁应用后的 SHA256（回归核对用）：`afb193cf…` / `c648ff21…`
 - 配置项：`CONFIG_FONT_CJK_16x16=y`、`CONFIG_FONT_CJK_32x32=y`（依赖 `FRAMEBUFFER_CONSOLE && VT_CONSOLE`），片段见 `kernel/configs/ozhtty.config`
@@ -131,7 +131,7 @@ tar xf linux-6.18.71.tar.xz -C kernel/tree/
 source/scripts/apply-kernel-patches.sh source/kernel/tree/linux-6.18.71
 ```
 
-脚本从目标树 `Makefile` 读 `VERSION.PATCHLEVEL` 选 `patches/series/<major.minor>`（无对应
+脚本从目标树 `Makefile` 读 `VERSION.PATCHLEVEL` 选 `../ozhtty/series/<major.minor>`（无对应
 清单时报错并列出已支持系列），按清单顺序以 `--fuzz=0 --batch --forward` 应用
 「字体 16x16 → cjktty 代码 → 字体 32x32 → bidi 注释修复 → KIF hook → KIF config →
 KIF builtin → console-printk UTF-8」，最后把 `kif/common/` 三份 C 源码与生成的
@@ -289,7 +289,7 @@ NF_TABLES（docker/iptables-nft）、ASUS_WMI/WIRELESS/INTEL_HID_EVENT。
 ## 待办
 
 - [x] KIF 挂钩补丁 0002/0003 + 翻译模块骨架 + 占位符校验脚本（阶段一）
-- [x] cjktty 6.18.71 显示层补丁放入 `kernel/patches/cjktty/6.18/` 并合入补丁集
+- [x] cjktty 6.18.71 显示层补丁放入 `../ozhtty/cjktty/6.18/` 并合入补丁集
 - [x] 内置翻译表模式（`CONFIG_OZHTTY_KIF_BUILTIN`）+ `vt_console_print` UTF-8 解码
 - [x] 100 条启动翻译 + 生成器 + 单元测试 + qemu 验证（阶段一完成）
 - [x] 时间戳前缀剥离只移除单个分隔空格，保留消息自身缩进（修复 `  No soundcards found.` 等条目）
@@ -312,6 +312,6 @@ NF_TABLES（docker/iptables-nft）、ASUS_WMI/WIRELESS/INTEL_HID_EVENT。
 - [ ] 阶段二批次五：按实机测试发现补漏（不设固定条数；「关键消息覆盖」完成口径）
 - [ ] 阶段二：systemd / locale 全链路中文显示验证
 - [ ] 阶段二：物理机兼容性测试（deb 路线，Plasma 桌面触摸板终局验证）
-- [x] 补丁跨内核版本通用化（2026-12-26）：`patches/series/{6.12,6.18,7.3}` 清单 +
+- [x] 补丁跨内核版本通用化（2026-12-26）：`../ozhtty/series/{6.12,6.18,7.3}` 清单 +
   `common/` 共用字体与 KIF 源码；6.12.122 / 7.3.11 干净树补丁应用、配置、完整编译通过
 - [x] 7.3 源码树与补丁适配（fs/fbcon `font_data_t` API 与旋转重构）

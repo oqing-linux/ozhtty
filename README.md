@@ -95,10 +95,12 @@ echo 0 > /proc/sys/kernel/ozhtty_lang
 
 ```
 build.sh                   一键构建（补丁 → 内核 → 翻译模块 → 测试 ISO）
-ozhtty/                    项目文档
-└── ozhtty中文TTY汉化技术文档.md        技术规格书
+ozhtty/                    技术文档 + 全部内核补丁
+├── ozhtty中文TTY汉化技术文档.md        技术规格书
+├── series/                各内核系列的补丁应用顺序清单
+├── cjktty/                CJKTTY 显示层补丁与字体数据（上游）
+└── kif/                   KIF 翻译框架补丁与源码
 source/                     源码根（详见 source/README.md）
-├── kernel/patches/        内核补丁：cjktty 显示层 + KIF 翻译框架（按版本 series/ 清单）
 ├── kernel/configs/        内核 config 片段
 ├── i18n/                  翻译模块（LKM）、PO 翻译表、生成器与单元测试
 ├── scripts/               补丁应用、测试 ISO、deb 打包、qemu 验证脚本
@@ -107,8 +109,8 @@ docs/images/               README 截图
 ```
 
 16x16 / 32x32 点阵字体数据不在独立目录里，随跨版本共用的补丁文件提供
-（`source/kernel/patches/cjktty/common/`）；版本相关代码补丁在各版本子目录
-（`source/kernel/patches/cjktty/<版本>/`），应用顺序见 `patches/series/<major.minor>`。
+（`ozhtty/cjktty/common/`）；版本相关代码补丁在各版本子目录
+（`ozhtty/cjktty/<版本>/`），应用顺序见 `ozhtty/series/<major.minor>`。
 
 ## 快速开始
 
@@ -223,7 +225,7 @@ sudo dpkg -i linux-image-6.18.71-ozhtty_*.deb   # 独立版本名，不覆盖发
 ## 致谢
 
 中文显示层基于 [CJKTTY](https://github.com/gentoo-zh/cjktty-patches)（上游仓库
-gentoo-zh/cjktty-patches）。`source/kernel/patches/cjktty/common/` 里的 16x16 Unifont
+gentoo-zh/cjktty-patches）。`ozhtty/cjktty/common/` 里的 16x16 Unifont
 字体与 32x32 字体数据补丁原样应用，`cjktty/6.18/` 的 VT/fbcon 中文渲染代码补丁取自上游
 （`cjktty-code-6.18.63.patch`），6.12 / 7.3 的代码补丁按对应版本适配；ozhtty 在其上增补
 小补丁（字体头注释清理、`vt_console_print` 的 UTF-8 解码），补丁明细见

@@ -2,10 +2,11 @@
 # Apply the ozhtty kernel patch set to a pristine kernel tree.
 #
 # The patch series is selected from the target tree's Makefile
-# VERSION.PATCHLEVEL, using source/kernel/patches/series/<major.minor>.
+# VERSION.PATCHLEVEL, using ozhtty/series/<major.minor> at the repository
+# root (the same directory as the technical document).
 # Version-independent payloads (CJK font data, KIF C sources, generated
-# translation table) are shared under patches/*/common or i18n/ and are
-# copied into the tree by this script.
+# translation table) are shared under ozhtty/*/common or source/i18n/ and
+# are copied into the tree by this script.
 #
 # Usage: source/scripts/apply-kernel-patches.sh <kernel-tree-dir>
 set -eu
@@ -15,7 +16,8 @@ TREE=$(cd "${1:?usage: $0 <kernel-tree-dir>}" 2>/dev/null && pwd) || {
 	exit 1
 }
 HERE=$(cd "$(dirname "$0")/.." && pwd)
-P="$HERE/kernel/patches"
+ROOT=$(cd "$HERE/.." && pwd)
+P="$ROOT/ozhtty"
 
 if [ ! -f "$TREE/Makefile" ]; then
 	echo "ERROR: $TREE is not a kernel tree (no Makefile)" >&2

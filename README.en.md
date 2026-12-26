@@ -114,10 +114,12 @@ echo 0 > /proc/sys/kernel/ozhtty_lang
 
 ```
 build.sh                   one-shot build (patches → kernel → translation module → test ISO)
-ozhtty/                    project documents
-└── ozhtty中文TTY汉化技术文档.md        technical specification (Chinese)
+ozhtty/                    technical document + the whole kernel patch set
+├── ozhtty中文TTY汉化技术文档.md        technical specification (Chinese)
+├── series/                patch application order for each kernel series
+├── cjktty/                CJKTTY display-layer patches and font data (upstream)
+└── kif/                   KIF translation-framework patches and sources
 source/                    source root (see source/README.md, Chinese)
-├── kernel/patches/        kernel patches: cjktty display layer + KIF framework (per-version series/ manifests)
 ├── kernel/configs/        kernel config fragment
 ├── i18n/                  translation module (LKM), PO translation table, generator and unit tests
 ├── scripts/               patch application, test ISO, deb packaging, qemu smoke test
@@ -126,9 +128,9 @@ docs/images/               README screenshots
 ```
 
 The 16x16 / 32x32 bitmap font data is not in a separate directory; it ships inside the
-version-independent patch files (`source/kernel/patches/cjktty/common/`). Version-specific
-code patches live in `source/kernel/patches/cjktty/<version>/`, with the application order
-in `patches/series/<major.minor>`.
+version-independent patch files (`ozhtty/cjktty/common/`). Version-specific
+code patches live in `ozhtty/cjktty/<version>/`, with the application order
+in `ozhtty/series/<major.minor>`.
 
 ## Quick start
 
@@ -260,7 +262,7 @@ sudo dpkg -i linux-image-6.18.71-ozhtty_*.deb   # own version name, does not rep
 
 The Chinese display layer is based on [CJKTTY](https://github.com/gentoo-zh/cjktty-patches)
 (upstream repository gentoo-zh/cjktty-patches). The 16x16 Unifont and 32x32 font data
-patches in `source/kernel/patches/cjktty/common/` are applied as-is; the VT/fbcon rendering
+patches in `ozhtty/cjktty/common/` are applied as-is; the VT/fbcon rendering
 code patch in `cjktty/6.18/` comes from upstream (`cjktty-code-6.18.63.patch`), and the 6.12
 and 7.3 variants are adapted to their respective kernels; ozhtty adds small patches on top
 (font-header comment clean-up and UTF-8 decoding in `vt_console_print`), listed in

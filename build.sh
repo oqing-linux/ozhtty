@@ -6,7 +6,7 @@
 # kernel yourself (kernel.org linux-<version>.tar.xz, see SHA256s in the error
 # message below) and unpack it; nothing is downloaded for you.
 #
-# Supported kernel series (auto-detected from patches/series/):
+# Supported kernel series (auto-detected from ozhtty/series/):
 #   6.12.x, 6.18.x, 7.3.x
 #
 # Usage: ./build.sh [target]
