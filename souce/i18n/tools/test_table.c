@@ -152,7 +152,7 @@ int main(void)
 	    "usb 3-2: 无法枚举 USB 设备\n");
 	chk("xfs-shutdown",
 	    "XFS (sdb2): Filesystem has been shut down due to log error (0x5).\n",
-	    "XFS (sdb2): 文件系统因日志错误已停用 (0x5)。\n");
+	    "XFS (sdb2): 文件系统因日志错误已关闭 (0x5)。\n");
 
 	/* --- batch 4: block/i915/SCSI/md --- */
 	chk("blk-io-error",

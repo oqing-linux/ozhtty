@@ -14,7 +14,7 @@ struct ozhtty_tpl_entry {
 	const char *out;
 };
 
-static const struct ozhtty_tpl_entry ozhtty_tpls[325] = {
+static const struct ozhtty_tpl_entry ozhtty_tpls[326] = {
 	{ "\tTracing variant of Tasks RCU enabled.\n", "\t已启用 Tasks RCU 跟踪变体。\n" },
 	{ "  No soundcards found.\n", "  未找到声卡。\n" },
 	{ "  node \001d: [mem \001x-\001x]\n", "  节点 \002\001: [mem \002\002-\002\003]\n" },
@@ -75,7 +75,7 @@ static const struct ozhtty_tpl_entry ozhtty_tpls[325] = {
 	{ "EXT4-fs (\001s): mounted filesystem \001s \001s with writeback data mode. Quota mode: \001s.\n", "EXT4-fs (\002\001): 已挂载文件系统 \002\002 \002\003（回写数据模式）。配额模式: \002\004。\n" },
 	{ "EXT4-fs (\001s): mounted filesystem \001s \001s with journalled data mode. Quota mode: \001s.\n", "EXT4-fs (\002\001): 已挂载文件系统 \002\002 \002\003（日志数据模式）。配额模式: \002\004。\n" },
 	{ "EXT4-fs (\001s): mounted filesystem \001s \001s without journal. Quota mode: \001s.\n", "EXT4-fs (\002\001): 已挂载文件系统 \002\002 \002\003（无日志）。配额模式: \002\004。\n" },
-	{ "EXT4-fs (\001s): Remounting filesystem read-only\n", "EXT4-fs (\002\001): 以只读重新挂载文件系统\n" },
+	{ "EXT4-fs (\001s): Remounting filesystem read-only\n", "EXT4-fs (\002\001): 正在以只读重新挂载文件系统\n" },
 	{ "EXT4-fs error (device \001s): \001s:\001d: comm \001s: \001s\n", "EXT4-fs 错误 (设备 \002\001): \002\002:\002\003: comm \002\004: \002\005\n" },
 	{ "EXT4-fs (\001s): previous I/O error to superblock detected\n", "EXT4-fs (\002\001): 检测到此前超级块 I/O 错误\n" },
 	{ "Faking a node at [mem \001x-\001x]\n", "在 [mem \002\001-\002\002] 伪造节点\n" },
@@ -165,7 +165,7 @@ static const struct ozhtty_tpl_entry ozhtty_tpls[325] = {
 	{ "VFS: Cannot open root device \"\001s\" or \001s: error \001d\n", "VFS: 无法打开根设备 \"\002\001\" 或 \002\002: 错误 \002\003\n" },
 	{ "Write protecting the kernel read-only data: \001uk\n", "写保护内核只读数据: \002\001k\n" },
 	{ "XFS (\001s): Ending clean mount\n", "XFS (\002\001): 干净挂载完成\n" },
-	{ "XFS (\001s): Filesystem has been shut down due to log error (0x\001x).\n", "XFS (\002\001): 文件系统因日志错误已停用 (0x\002\002)。\n" },
+	{ "XFS (\001s): Filesystem has been shut down due to log error (0x\001x).\n", "XFS (\002\001): 文件系统因日志错误已关闭 (0x\002\002)。\n" },
 	{ "XFS (\001s): Please unmount the filesystem and rectify the problem(s).\n", "XFS (\002\001): 请卸载文件系统并处理问题。\n" },
 	{ "XFS (\001s): Corruption detected in superblock read-only compatible features (0x\001x)!\n", "XFS (\002\001): 检测到超级块只读兼容特性损坏 (0x\002\002)!\n" },
 	{ "Zone ranges:\n", "区域范围: \n" },
@@ -271,6 +271,7 @@ static const struct ozhtty_tpl_entry ozhtty_tpls[325] = {
 	{ "nvme \001s: Get FW SLOT INFO log error\n", "nvme \002\001: 获取 FW SLOT INFO 日志错误\n" },
 	{ "nvme \001s: IO queues lost\n", "nvme \002\001: I/O 队列丢失\n" },
 	{ "nvme \001s: IO queues not created\n", "nvme \002\001: I/O 队列未创建\n" },
+	{ "ozhtty-i18n: translation table registered (\001u+\001u entries)\n", "ozhtty-i18n: 翻译表已注册 (\002\001+\002\002 条)\n" },
 	{ "pid_max: default: \001u minimum: \001u\n", "pid_max: 默认: \002\001 最小值: \002\002\n" },
 	{ "pnp: PnP ACPI init\n", "pnp: PnP ACPI 初始化\n" },
 	{ "pnp: PnP ACPI: found \001d devices\n", "pnp: PnP ACPI: 找到 \002\001 个设备\n" },
@@ -341,7 +342,7 @@ static const struct ozhtty_tpl_entry ozhtty_tpls[325] = {
 	{ "x86/PAT: Configuration [0-7]: \001s\n", "x86/PAT: 配置 [0-7]: \002\001\n" },
 	{ "x86/fpu: x87 FPU will use \001s\n", "x86/fpu: x87 FPU 将使用 \002\001\n" },
 };
-#define OZHTTY_TPL_COUNT 325
+#define OZHTTY_TPL_COUNT 326
 
 static const struct ozhtty_tpl_entry ozhtty_tpls_any[61] = {
 	{ "\001s hash table entries: \001d (order: \001d, \001u bytes, \001s)\n", "\002\001 哈希表条目: \002\002（order: \002\003，\002\004 字节，\002\005）\n" },
@@ -378,8 +379,8 @@ static const struct ozhtty_tpl_entry ozhtty_tpls_any[61] = {
 	{ "\001s: Killed process \001d (\001s) total-vm:\001ukB, anon-rss:\001ukB, file-rss:\001ukB, shmem-rss:\001ukB, UID:\001u pgtables:\001ukB oom_score_adj:\001d\n", "\002\001: 已终止进程 \002\002（\002\003）total-vm:\002\004kB，anon-rss:\002\005kB，file-rss:\002\006kB，shmem-rss:\002\007kB，UID:\002\010 pgtables:\002\tkB oom_score_adj:\002\n\n" },
 	{ "\001s: loading out-of-tree module taints kernel.\n", "\002\001: 加载树外模块，内核将被标记污染\n" },
 	{ "\001s: module verification failed: signature and/or required key missing - tainting kernel\n", "\002\001: 模块验证失败: 签名和/或所需密钥缺失 - 内核将被标记污染\n" },
-	{ "\001s GPU HANG: ecode \001d:\001x:\001x\n", "\002\001 GPU 挂起: ecode \002\002:\002\003:\002\004\n" },
-	{ "\001s GPU HANG: ecode \001d:\001x:\001x, in \001s [\001d]\n", "\002\001 GPU 挂起: ecode \002\002:\002\003:\002\004, 于 \002\005 [\002\006]\n" },
+	{ "\001s GPU HANG: ecode \001d:\001x:\001x\n", "\002\001 GPU 失去响应: ecode \002\002:\002\003:\002\004\n" },
+	{ "\001s GPU HANG: ecode \001d:\001x:\001x, in \001s [\001d]\n", "\002\001 GPU 失去响应: ecode \002\002:\002\003:\002\004, 于 \002\005 [\002\006]\n" },
 	{ "\001s: failed to change power setting.\n", "\002\001: 修改电源设置失败。\n" },
 	{ "\001s: failed to reset device: \001d\n", "\002\001: 复位设备失败: \002\002\n" },
 	{ "\001s: device did not ack reset within 1000 ms\n", "\002\001: 设备未在 1000 ms 内确认复位\n" },
@@ -416,16 +417,16 @@ static const unsigned short ozhtty_bucket[257] = {
 	5, 5, 31, 40, 50, 53, 63, 70, 70, 72, 80, 84, 86, 93, 96, 108,
 	110, 127, 127, 129, 140, 143, 143, 148, 149, 153, 153, 154, 160, 160, 160, 160,
 	160, 160, 181, 181, 189, 192, 203, 206, 206, 210, 219, 219, 220, 221, 241, 256,
-	256, 271, 271, 286, 301, 305, 322, 323, 323, 325, 325, 325, 325, 325, 325, 325,
-	325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325,
-	325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325,
-	325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325,
-	325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325,
-	325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325,
-	325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325,
-	325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325,
-	325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325, 325,
-	325,
+	257, 272, 272, 287, 302, 306, 323, 324, 324, 326, 326, 326, 326, 326, 326, 326,
+	326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326,
+	326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326,
+	326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326,
+	326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326,
+	326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326,
+	326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326,
+	326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326,
+	326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326, 326,
+	326,
 };
 
 

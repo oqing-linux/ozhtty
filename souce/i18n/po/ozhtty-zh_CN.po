@@ -1141,11 +1141,11 @@ msgstr "ata%d: SATA 链路断开（SStatus %s SControl %s）\n"
 
 #. src: drivers/gpu/drm/i915/i915_gpu_error.c:2048
 msgid "%s GPU HANG: ecode %d:%x:%08x\n"
-msgstr "%s GPU 挂起: ecode %d:%x:%08x\n"
+msgstr "%s GPU 失去响应: ecode %d:%x:%08x\n"
 
 #. src: drivers/gpu/drm/i915/i915_gpu_error.c:2055
 msgid "%s GPU HANG: ecode %d:%x:%08x, in %s [%d]\n"
-msgstr "%s GPU 挂起: ecode %d:%x:%08x, 于 %s [%d]\n"
+msgstr "%s GPU 失去响应: ecode %d:%x:%08x, 于 %s [%d]\n"
 
 #. src: drivers/hid/i2c-hid/i2c-hid-core.c:443
 msgid "%s: failed to change power setting.\n"
@@ -1277,7 +1277,7 @@ msgstr "usb %s: 被集线器禁用（EMI?），正在重新启用…\n"
 
 #. src: fs/ext4/super.c:734
 msgid "EXT4-fs (%s): Remounting filesystem read-only\n"
-msgstr "EXT4-fs (%s): 以只读重新挂载文件系统\n"
+msgstr "EXT4-fs (%s): 正在以只读重新挂载文件系统\n"
 
 #. src: fs/ext4/super.c:823
 msgid "EXT4-fs error (device %s): %s:%d: comm %s: %s\n"
@@ -1317,7 +1317,7 @@ msgstr "JBD2: 错误 %d，无法擦除物理块 [%llu, %llu) 处的日志\n"
 
 #. src: fs/xfs/xfs_log.c:3492
 msgid "XFS (%s): Filesystem has been shut down due to log error (0x%x).\n"
-msgstr "XFS (%s): 文件系统因日志错误已停用 (0x%x)。\n"
+msgstr "XFS (%s): 文件系统因日志错误已关闭 (0x%x)。\n"
 
 #. src: fs/xfs/xfs_log.c:3495
 msgid "XFS (%s): Please unmount the filesystem and rectify the problem(s).\n"
@@ -1556,3 +1556,7 @@ msgstr "r8169 %s: RX DMA 映射失败!\n"
 msgid "r8169 %s: Failed to map TX data!\n"
 msgstr "r8169 %s: TX 数据映射失败!\n"
 
+
+#. src: souce/i18n/src/ozhtty_i18n.c:39
+msgid "ozhtty-i18n: translation table registered (%u+%u entries)\n"
+msgstr "ozhtty-i18n: 翻译表已注册 (%u+%u 条)\n"
