@@ -2,8 +2,14 @@
 
 **中文** | [English](README.en.md)
 
-**ozhtty**（oqing + zh + tty）为自研中文 TTY 支持补丁内核：让内核启动日志与字符终端
-真正显示中文，同时不污染日志管道、不牺牲安全性。
+**ozhtty**（oqing + zh + tty）是基于 CJKTTY 补丁的中文 TTY 内核补丁项目：显示层沿用
+CJKTTY，翻译层自研——让内核启动日志与字符终端真正显示中文，同时不污染日志管道、
+不牺牲安全性。
+
+> **基于 CJKTTY 补丁**：中文显示层——帧缓冲控制台（VT/fbcon）的中文渲染与 16x16 / 32x32
+> 点阵字体——直接取自上游 [gentoo-zh/cjktty-patches](https://github.com/gentoo-zh/cjktty-patches)，
+> 本项目是在它之上做加法。ozhtty 新增的是两样：内核 printk 输出的中文渲染（上游只处理了
+> 用户态 tty 写入）和自研的内核日志翻译框架（KIF）。补丁明细见文末「致谢」。
 
 - 内核锚定 [kernel.org 原版 6.18.71 LTS](https://kernel.org/)（6.18 分支维护至 2028-12），不背发行版私有补丁
 - qemu 端到端验证通过：**帧缓冲屏幕中文 / 串口日志全英文**，运行时可切换
@@ -208,6 +214,14 @@ sudo dpkg -i linux-image-6.18.71-ozhtty_*.deb   # 独立版本名，不覆盖发
 - 测试内核独立命名（`-ozhtty`），原内核保留为 GRUB 回退项
 - 串口/SSH 侧 `dmesg` 仍为英文，日志环形缓冲区不被翻译污染
 - NVIDIA 专有驱动暂不可用（nouveau/simpledrm 兜底基础显示）
+
+## 致谢
+
+中文显示层基于 [CJKTTY](https://github.com/gentoo-zh/cjktty-patches)（上游仓库
+gentoo-zh/cjktty-patches）。`source/kernel/patches/cjktty/6.18/` 里的三份上游补丁——
+16x16 Unifont 字体、VT/fbcon 中文渲染代码、32x32 字体——原样应用；ozhtty 在其上增补
+两份小补丁（字体头注释清理、`vt_console_print` 的 UTF-8 解码），补丁明细见
+[source/README.md](source/README.md)。内核日志翻译框架（KIF）与翻译表为 ozhtty 自研。
 
 ## 许可
 

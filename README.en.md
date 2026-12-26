@@ -2,9 +2,16 @@
 
 [中文](README.md) | **English**
 
-**ozhtty** (oqing + zh + tty) is a kernel patch set for Chinese text terminals: kernel boot
-logs and the character console display Chinese, without polluting the log pipeline or
-weakening safety.
+**ozhtty** (oqing + zh + tty) is a kernel patch set for Chinese text terminals built on the
+CJKTTY patches — display layer from CJKTTY, translation layer our own: kernel boot logs and
+the character console display Chinese, without polluting the log pipeline or weakening safety.
+
+> **Built on the CJKTTY patches**: the Chinese display layer — VT/fbcon rendering on the
+> framebuffer console plus the 16x16 / 32x32 bitmap fonts — is taken directly from upstream
+> [gentoo-zh/cjktty-patches](https://github.com/gentoo-zh/cjktty-patches); this project only
+> adds on top of it. What ozhtty adds is Chinese rendering for kernel printk output (upstream
+> only handles writes from user space) and the kernel-log translation framework (KIF). The
+> patch-by-patch breakdown is under «Acknowledgements» at the end.
 
 - Anchored to [kernel.org vanilla 6.18.71 LTS](https://kernel.org/) (6.18 is maintained
   until 2028-12); no distribution-specific patches
@@ -241,6 +248,16 @@ sudo dpkg -i linux-image-6.18.71-ozhtty_*.deb   # own version name, does not rep
 - The test kernel has its own name (`-ozhtty`); the original kernel remains as a GRUB fallback
 - `dmesg` over serial / SSH stays in English; the log ring buffer is never polluted by translation
 - The proprietary NVIDIA driver does not work for now (nouveau / simpledrm provide basic display)
+
+## Acknowledgements
+
+The Chinese display layer is based on [CJKTTY](https://github.com/gentoo-zh/cjktty-patches)
+(upstream repository gentoo-zh/cjktty-patches). The three upstream patches in
+`source/kernel/patches/cjktty/6.18/` — the 16x16 Unifont font, the VT/fbcon rendering code
+and the 32x32 font — are applied as-is; ozhtty adds two small patches on top (font-header
+comment clean-up and UTF-8 decoding in `vt_console_print`), listed in
+[source/README.md](source/README.md) (Chinese). The kernel-log translation framework (KIF)
+and the translation table are ozhtty's own work.
 
 ## License
 
