@@ -93,7 +93,7 @@ souce/scripts/apply-kernel-patches.sh souce/kernel/tree/linux-6.18.71
 KIF config → KIF builtin → console-printk UTF-8」顺序应用，全部 `--fuzz=0 --batch --forward`，
 最后把生成的 `i18n/src/ozhtty_i18n_table.inc` 复制到 `kernel/printk/ozhtty-i18n-table.inc`。
 
-## 翻译表（阶段二进行中 · 284 条）
+## 翻译表（阶段二进行中 · 282 条）
 
 - 术语表：`docs/terminology.md`（术语表先行，文档第 12 章）
 - 翻译目录：`i18n/po/ozhtty-zh_CN.po` —— 100 条，msgid 为内核原始格式模板（含 `%lu` 等），
@@ -105,7 +105,7 @@ KIF config → KIF builtin → console-printk UTF-8」顺序应用，全部 `--f
   - 匹配前仅剥离 `[timestamp]` 后的单个分隔空格，消息自身前导缩进保留（如缩进 2 空的条目）
   - 逐条回退英文；输出超过 512 字节或缓冲区不足时保持原英文
 - 校验关卡：`i18n/tools/check-placeholders.py`（数量/类型/顺序、长度修饰符、`*` 宽度、`%N$` 重排）
-- 单元测试：`i18n/tools/test_table.c`（23 项：数字捕获、字符串锚定、编号重排、无匹配回退、容量保护）
+- 单元测试：`i18n/tools/test_table.c`（33 项：数字捕获、字符串锚定、编号重排、无匹配回退、容量保护，含 7 项 UTF-8 用例）
 
 ```bash
 make -C souce/i18n/src table   # 校验 PO + 重新生成 ozhtty_i18n_table.inc
@@ -249,6 +249,9 @@ cd i18n/src && make KBUILD_MODPOST_WARN=1   # 内核未完整构建时加 KBUILD
 - [x] 阶段二批次一：+156 条（启动/挂载/USB/报错），启动日志翻译命中率 39% → 79%
 - [x] 阶段二批次二：+28 条运行时消息（USB 存储/SCSI、网卡链路、挂起/关机/OOM、init 失败、模块加载），
       initramfs qemu 实测「加载树外模块」等译文上屏
+- [x] 合并去重（2026-12-26）：删除 2 对完全重复条目（CPU topo / printk buffer，
+      批次一二标点风格不一致所致），284 → 282 条；SMBIOS/USB 形近模板经 C 匹配器
+      验证全部存活（占位符数量不同对应不同实机输出）
 - [ ] 阶段二：500 条扩展（当前 284 条；批次三：NFS/块设备 I/O 错误、sysrq、CPU 热插拔、initramfs 等）
 - [ ] 阶段二：字形缺失兜底验证
 - [ ] 阶段二：systemd / locale 全链路中文显示验证

@@ -239,10 +239,6 @@ msgstr "ACPI: INT_SRC_OVR（bus %d bus_irq %d global_irq %d %s %s）\n"
 msgid "ACPI: Using ACPI (MADT) for SMP configuration information\n"
 msgstr "ACPI: 使用 ACPI（MADT）获取 SMP 配置信息\n"
 
-#. src: arch/x86/kernel/cpu/topology.c:503
-msgid "CPU topo: Max. logical packages: %3u\n"
-msgstr "CPU 拓扑: 最大逻辑封装数：%3u\n"
-
 #. src: arch/x86/kernel/cpu/topology.c:522
 msgid "CPU topo: Allowing %u present CPUs plus %u hotplug CPUs\n"
 msgstr "CPU 拓扑: 允许 %u 个当前 CPU 加 %u 个热插拔 CPU\n"
@@ -254,10 +250,6 @@ msgstr "PM: hibernation: 已注册不保存内存：[mem %#010llx-%#010llx]\n"
 #. src: arch/x86/kernel/paravirt.c:43
 msgid "Booting paravirtualized kernel on %s\n"
 msgstr "在 %s 上启动半虚拟化内核\n"
-
-#. src: kernel/printk/printk.c:1144
-msgid "printk: log buffer data + meta data: %u + %zu = %zu bytes\n"
-msgstr "printk: 日志缓冲区数据 + 元数据：%u + %zu = %zu 字节\n"
 
 #. src: kernel/rcu/tree_plugin.h:124
 msgid "rcu: Preemptible hierarchical RCU implementation.\n"
