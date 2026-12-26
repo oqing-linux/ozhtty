@@ -1,0 +1,67 @@
+--- a/init/Kconfig
++++ b/init/Kconfig
+@@ -1718,6 +1718,33 @@
+ 	  very difficult to diagnose system problems, saying N here is
+ 	  strongly discouraged.
+ 
++config OZHTTY_KIF
++	bool "ozhtty kernel translation hook (KIF)"
++	depends on PRINTK && VT_CONSOLE
++	help
++	  Minimal hook in the printk console output path that lets the
++	  ozhtty-i18n module translate records for the physical vt/fbcon
++	  console only.  The printk ring buffer always keeps the original
++	  English text; serial, netconsole and extended consoles are never
++	  translated.
++
++	  If unsure, say N.
++
++config OZHTTY_KIF_BUILTIN
++	bool "Compile the ozhtty core translation table into the kernel"
++	depends on OZHTTY_KIF
++	default y
++	help
++	  Build the core ozhtty translation table (generated from the PO
++	  catalogue) directly into the kernel so that boot messages can be
++	  translated before any module is loaded.  The ozhtty-i18n module may
++	  still be loaded later to override the built-in table.
++
++	  The generated ozhtty-i18n-table.inc file must be present in
++	  kernel/printk/ (source/scripts/apply-kernel-patches.sh copies it).
++
++	  If unsure, say Y.
++
+ config PRINTK_RINGBUFFER_KUNIT_TEST
+ 	tristate "KUnit Test for the printk ringbuffer" if !KUNIT_ALL_TESTS
+ 	depends on PRINTK && KUNIT
+--- a/Documentation/admin-guide/kernel-parameters.txt
++++ b/Documentation/admin-guide/kernel-parameters.txt
+@@ -4695,6 +4695,12 @@
+ 			This will also cause panics on machine check exceptions.
+ 			Useful together with panic=30 to trigger a reboot.
+ 
++	ozhtty.lang=	[KNL,EARLY] ozhtty console translation language.
++			Any "zh*" value (e.g. ozhtty.lang=zh_CN) activates
++			translation of printk records on the physical vt/fbcon
++			console when the ozhtty-i18n module is loaded.
++			Default: off (all English).
++
+ 	page_alloc.shuffle=
+ 			[KNL] Boolean flag to control whether the page allocator
+ 			should randomize its free lists. This parameter can be
+--- a/MAINTAINERS
++++ b/MAINTAINERS
+@@ -30207,6 +30207,13 @@
+ T:	git git://git.kernel.org/pub/scm/linux/kernel/git/tiwai/sound.git
+ F:	sound/hda/codecs/senarytech.c
+ 
++OZHTTY KERNEL TRANSLATION HOOK
++M:	oqing-linux <oqing-linux@users.noreply.github.com>
++S:	Maintained
++F:	kernel/printk/ozhtty-kif.c
++F:	include/linux/ozhtty-kif.h
++F:	Documentation/admin-guide/kernel-parameters.txt
++
+ ZTE DINGHAI ETHERNET DRIVER
+ M:	Junyang Han <han.junyang@zte.com.cn>
+ L:	netdev@vger.kernel.org

@@ -96,12 +96,18 @@ void ozhtty_kif_console_translate(char *buf, size_t cap, size_t *len,
 	if (!ozhtty_console_is_vt(con))
 		return;
 
-	/* RCU-protected lockless read; see file comment for atomic safety. */
-	ops = rcu_dereference_raw(ozhtty_kif_ops);
-	if (!ops || !ops->translate)
-		return;
-
-	*len = ops->translate(buf, *len, cap);
+	/*
+	 * Read-side critical section: ozhtty_kif_unregister() publishes the
+	 * fallback and then waits for a grace period, which only protects a
+	 * reader that is inside rcu_read_lock().  Without it the module could
+	 * be unloaded while a console thread is still executing translate().
+	 * translate() only does table lookups and memcpy, so it is safe here.
+	 */
+	rcu_read_lock();
+	ops = rcu_dereference(ozhtty_kif_ops);
+	if (ops && ops->translate)
+		*len = ops->translate(buf, *len, cap);
+	rcu_read_unlock();
 }
 
 static int __init ozhtty_kif_lang_setup(char *s)
@@ -112,7 +118,7 @@ static int __init ozhtty_kif_lang_setup(char *s)
 }
 __setup("ozhtty.lang=", ozhtty_kif_lang_setup);
 
-static const struct ctl_table ozhtty_kif_sysctl[] = {
+static struct ctl_table ozhtty_kif_sysctl[] = {
 	{
 		.procname	= "ozhtty_lang",
 		.data		= &ozhtty_kif_lang_active,

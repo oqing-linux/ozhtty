@@ -1,0 +1,91 @@
+--- a/kernel/printk/printk.c
++++ b/kernel/printk/printk.c
+@@ -49,6 +49,7 @@
+ #include <linux/sched/debug.h>
+ #include <linux/sched/task_stack.h>
+ #include <linux/panic.h>
++#include <linux/ozhtty-kif.h>
+ 
+ #include <linux/uaccess.h>
+ #include <asm/sections.h>
+@@ -3099,6 +3100,19 @@
+ 		con->dropped = 0;
+ 	}
+ 
++	/*
++	 * ozhtty KIF: translate the record right before it is handed to the
++	 * console backend, and only for the physical vt/fbcon console.  The
++	 * ring buffer keeps the original English text (ozhtty doc 4.2.4).
++	 */
++	if (!is_extended && !panic_in_progress()) {
++		size_t ozhtty_len = pmsg.outbuf_len;
++
++		ozhtty_kif_console_translate(outbuf, sizeof(printk_shared_pbufs.outbuf),
++					     &ozhtty_len, con);
++		pmsg.outbuf_len = ozhtty_len;
++	}
++
+ 	/* Write everything out to the hardware. */
+ 
+ 	if (force_legacy_kthread() && !panic_in_progress()) {
+--- a/kernel/printk/nbcon.c
++++ b/kernel/printk/nbcon.c
+@@ -13,6 +13,7 @@
+ #include <linux/kthread.h>
+ #include <linux/minmax.h>
+ #include <linux/panic.h>
++#include <linux/ozhtty-kif.h>
+ #include <linux/percpu.h>
+ #include <linux/preempt.h>
+ #include <linux/slab.h>
+@@ -1038,6 +1039,16 @@
+ 	if (pmsg.outbuf_len == 0)
+ 		goto update_con;
+ 
++	/* ozhtty KIF: never translate the atomic (interrupt) path, doc 5.2. */
++	if (!use_atomic && !is_extended && !panic_in_progress()) {
++		size_t ozhtty_len = pmsg.outbuf_len;
++
++		ozhtty_kif_console_translate(pmsg.pbufs->outbuf,
++					     sizeof(pmsg.pbufs->outbuf),
++					     &ozhtty_len, con);
++		pmsg.outbuf_len = ozhtty_len;
++	}
++
+ 	/* Initialize the write context for driver callbacks. */
+ 	nbcon_write_context_set_buf(wctxt, &pmsg.pbufs->outbuf[0], pmsg.outbuf_len);
+ 
+--- a/kernel/printk/Makefile
++++ b/kernel/printk/Makefile
+@@ -1,6 +1,7 @@
+ # SPDX-License-Identifier: GPL-2.0-only
+ obj-y	= printk.o
+ obj-$(CONFIG_PRINTK)	+= printk_safe.o nbcon.o
++obj-$(CONFIG_OZHTTY_KIF)	+= ozhtty-kif.o
+ obj-$(CONFIG_A11Y_BRAILLE_CONSOLE)	+= braille.o
+ obj-$(CONFIG_PRINTK_INDEX)	+= index.o
+ 
+--- a/drivers/tty/vt/vt.c
++++ b/drivers/tty/vt/vt.c
+@@ -85,6 +85,7 @@
+ #include <linux/major.h>
+ #include <linux/mm.h>
+ #include <linux/console.h>
++#include <linux/ozhtty-kif.h>
+ #include <linux/init.h>
+ #include <linux/mutex.h>
+ #include <linux/vt_kern.h>
+@@ -3456,11 +3457,12 @@
+ 	spin_unlock(&printing_lock);
+ }
+ 
+-static struct tty_driver *vt_console_device(struct console *c, int *index)
++struct tty_driver *vt_console_device(struct console *c, int *index)
+ {
+ 	*index = c->index ? c->index-1 : fg_console;
+ 	return console_driver;
+ }
++EXPORT_SYMBOL_GPL(vt_console_device);
+ 
+ static int vt_console_setup(struct console *co, char *options)
+ {

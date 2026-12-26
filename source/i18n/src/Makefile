@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: GPL-2.0
-# Build out-of-tree against the anchored kernel tree:
-#   make -C source/kernel/tree/linux-6.18.71 M=$(pwd) modules
+# Build out-of-tree against a patched kernel tree:
+#   make KDIR=/path/to/linux-tree M=$(pwd) modules
+# build.sh passes KDIR=<the tree it built>. Without KDIR, prefer 6.18.71 if
+# present, otherwise pick the highest-version linux-* tree under kernel/tree/.
 obj-m += ozhtty_i18n.o
 
-KDIR ?= ../../kernel/tree/linux-6.18.71
+KDIR ?= $(if $(wildcard ../../kernel/tree/linux-6.18.71),../../kernel/tree/linux-6.18.71,$(lastword $(sort $(wildcard ../../kernel/tree/linux-*))))
 
 .PHONY: all modules clean check table test
 all: modules

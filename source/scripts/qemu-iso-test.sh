@@ -9,8 +9,13 @@
 #   Image.open('/tmp/ozhtty-qemu-bios.ppm').save('/tmp/x.png')"
 set -eu
 MODE=${1:-bios}
-ISO=${2:-$(cd "$(dirname "$0")/.." && pwd)/kernel/tree/ozhtty-6.18.71-ttytest.iso}
-[ -f "$ISO" ] || { echo "ERROR: ISO not found: $ISO (run ./build.sh iso first)" >&2; exit 1; }
+if [ -n "${2:-}" ]; then
+	ISO=$2
+else
+	TDIR=$(cd "$(dirname "$0")/.." && pwd)/kernel/tree
+	ISO=$(ls -t "$TDIR"/ozhtty-*-ttytest.iso 2>/dev/null | head -1 || true)
+fi
+[ -n "$ISO" ] && [ -f "$ISO" ] || { echo "ERROR: ISO not found (run ./build.sh iso first, or pass iso-path)" >&2; exit 1; }
 
 if [ "$MODE" = uefi ]; then
 	cp ${OVMF:-/usr/share/OVMF}/OVMF_VARS_4M.fd /tmp/OVMF_VARS_test.fd

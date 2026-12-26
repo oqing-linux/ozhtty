@@ -2,7 +2,9 @@
 
 ## 快速开始
 
-与 cjktty-patches 相同的用法：仓库只含补丁，内核原包自行下载。
+与 cjktty-patches 相同的用法：仓库只含补丁，内核原包自行下载。补丁集支持
+**6.12.x / 6.18.x / 7.3.x** 三个系列，脚本从内核树 `Makefile` 的
+`VERSION.PATCHLEVEL` 自动选择对应补丁清单；以 6.18.71 为例：
 
 ```bash
 wget https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.71.tar.xz
@@ -11,6 +13,7 @@ tar xf linux-6.18.71.tar.xz -C kernel/tree/
 ../../build.sh            # 打补丁 → 配置 → 编译内核 → 翻译模块 → 测试 ISO
 ```
 
+其他已验证版本的原包 SHA256 见根部 `build.sh` 的报错提示（6.12.122、7.3.11）。
 依赖见下文「构建环境」。`../../build.sh deb` 另出 `.deb` 安装包；`../../build.sh test`
 只跑匹配器单元测试（不需要内核源码）。
 
@@ -18,8 +21,11 @@ tar xf linux-6.18.71.tar.xz -C kernel/tree/
 
 | 目录 | 职责 |
 |------|------|
-| `kernel/patches/cjktty/<版本>/` | CJKTTY 显示层补丁（帧缓冲中文渲染） |
-| `kernel/patches/kif/<版本>/` | KIF 翻译框架：printk 控制台输出路径挂钩点补丁 |
+| `kernel/patches/series/<major.minor>` | 各系列补丁应用清单（按顺序列补丁相对路径） |
+| `kernel/patches/cjktty/common/` | 跨版本共用的大补丁（16x16 / 32x32 字体数据、字体头注释修复） |
+| `kernel/patches/cjktty/<版本>/` | 各系列 cjktty 代码补丁 + `ozhtty-console-printk-utf8.patch` |
+| `kernel/patches/kif/common/` | KIF 规范 C 源码（`ozhtty-kif.h/.c`、`ozhtty-kif-builtin.c`），脚本直接拷入内核树 |
+| `kernel/patches/kif/<版本>/` | 各系列 KIF 薄挂钩补丁（printk/nbcon/vt/Makefile/Kconfig/文档/MAINTAINERS） |
 | `kernel/tree/<版本>/` | 解包的内核源码树（git-ignored，构建/打补丁用） |
 | `kernel/configs/` | 内核 config 片段（`CONFIG_OZHTTY_KIF`、`CONFIG_FONT_CJK_*` 等） |
 | `i18n/src/` | `ozhtty-i18n` 翻译模块（LKM）源码 |
@@ -33,7 +39,8 @@ tar xf linux-6.18.71.tar.xz -C kernel/tree/
 | 版本 | 角色 | 说明 |
 |------|------|------|
 | **6.18.71** | **主锚点（kernel.org 原版）** | 2026-12-23 发布，6.18 LTS 分支（维护至 2028-12），含 CVE-2026-98432 等修复；不再背负 Debian 私有补丁（Debian 官方不维护 6.18.y） |
-| 7.3 | 预留跟踪 | 2026 LTS（至 2028-10）；cjktty 7.x 补丁尚新，待成熟后迁移 |
+| 6.12.122 | 兼容系列（`series/6.12`） | 本地已有原包（SHA256 `3fea74c2…`）；KIF 挂钩与 console-printk UTF-8 按 6.12 适配（`is_double_width`、非 const sysctl 表） |
+| 7.3.11 | 兼容系列（`series/7.3`） | 2026 LTS（至 2028-10）；按 7.3 的 `font_data_t` 字体 API、`font_rotate` 重构与 `ucs_get_width` 完成 cjktty 代码适配 |
 
 ## 内核树状态
 
@@ -45,14 +52,39 @@ tar xf linux-6.18.71.tar.xz -C kernel/tree/
   bzImage 并在 qemu / 实体机验证（见下文）
 - 重置回基线：删除该目录后重新解包原包，再执行 `./build.sh patch`
 
-## KIF 补丁（`kernel/patches/kif/6.18/`）
+### 跨版本干净树验证（2026-12-26，`kernel/tree/clean/`，git-ignored）
+
+三个系列的补丁清单 `kernel/patches/series/<major.minor>` 均在全新解包的 kernel.org
+原版树上以 `--fuzz=0` 干净应用，并按 `x86_64_defconfig` + `ozhtty.config` 配置
+（`OZHTTY_KIF=y`、`OZHTTY_KIF_BUILTIN=y`、`FONT_CJK_16x16=y`、`FONT_CJK_32x32=y`）后
+完整编译出 `vmlinux` + `arch/x86/boot/bzImage`（含内置翻译表的 `ozhtty-kif-builtin.o`
+与 KIF 挂钩）：
+
+| 系列 | 原包 | 补丁应用 | 配置解析 | 完整编译 | 适配要点 |
+|---|---|---|---|---|---|
+| 6.12 | 6.12.122 | 通过 | 通过 | 通过 | `is_double_width()`（vt.c 内置静态函数）、sysctl 表非 const |
+| 6.18 | 6.18.71 | 通过 | 通过 | 已在主树验证 | 原上游 `cjktty-code-6.18.63.patch` |
+| 7.3 | 7.3.11 | 通过 | 通过 | 通过 | 7.3 `font_data_t` / `font_data_rotate` 字体 API、旋转代码拆到 `fbcon.h`/`fbcon_rotate.c`、`ucs_get_width()` |
+
+`kernel/tree/clean/` 只是本地验证副本（git-ignored），不随仓库提交。
+
+## KIF 补丁（`kernel/patches/kif/common/` + `kif/<版本>/`）
+
+版本无关的 C 源码放在 `kif/common/`，由 `apply-kernel-patches.sh` 直接拷入内核树
+（`include/linux/ozhtty-kif.h`、`kernel/printk/ozhtty-kif.c`、
+`kernel/printk/ozhtty-kif-builtin.c`），补丁里不再重复携带这些新文件：
+
+| 文件（`kif/common/`） | 内容 |
+|------|------|
+| `ozhtty-kif.h` / `ozhtty-kif.c` / `ozhtty-kif-builtin.c` | KIF 规范源码；`ozhtty-kif.c` 含内置表默认 ops 与 sysctl 接口，`ozhtty-kif-builtin.c` include 生成的表 |
+
+各系列只保留薄挂钩补丁（`kif/6.12/`、`kif/6.18/`、`kif/7.3/`，内容基本一致，仅行号/上下文差异）：
 
 | 文件 | 内容 |
 |------|------|
-| `0002-kif-hook.patch` | printk.c / nbcon.c 挂钩调用、`ozhtty-kif.h`、`ozhtty-kif.c`（含内置表默认 ops）、`Makefile`、vt.c 导出 `vt_console_device` |
+| `0002-kif-hook.patch` | printk.c / nbcon.c 挂钩调用、`Makefile`、vt.c 导出 `vt_console_device` |
 | `0003-kif-config.patch` | `CONFIG_OZHTTY_KIF` + `CONFIG_OZHTTY_KIF_BUILTIN`（init/Kconfig）、`ozhtty.lang=` 参数文档、MAINTAINERS |
-| `0004-kif-builtin.patch` | `kernel/printk/ozhtty-kif-builtin.c`（include 生成的表）+ Makefile 条目 |
-| `ozhtty-kif.h` / `ozhtty-kif.c` / `ozhtty-kif-builtin.c` | 新文件的规范源码（编辑源，补丁为生成物；由 `0002`/`0004` 生成） |
+| `0004-kif-builtin.patch` | `kernel/printk/Makefile` 增加 `ozhtty-kif-builtin.o` 条目 |
 
 翻译表两种模式（文档 4.2.2）：
 
@@ -72,34 +104,38 @@ tar xf linux-6.18.71.tar.xz -C kernel/tree/
 - 终端能力检测：内核未编入 CJK 字体（`CONFIG_FONT_CJK_16x16/32x32` 均无）时全局禁用翻译
 - 翻译输出做 UTF-8 合法性校验，非法则回退英文（文档 5.1）
 
-## CJKTTY 显示层补丁（`kernel/patches/cjktty/6.18/`）
+## CJKTTY 显示层补丁（`kernel/patches/cjktty/common/` + `cjktty/<版本>/`）
 
 上游 gentoo-zh/cjktty-patches 明确支持 6.18.71（SUPPORTED.md 标注测试通过），采用拆分式补丁。
+跨版本不变的字体数据补丁放在 `cjktty/common/`，代码补丁按内核系列放在 `cjktty/<版本>/`：
 
 | 顺序 | 文件 | 大小 | 来源 / 作用 |
 |---:|---|---:|---|
-| 1 | `cjktty-font-unifont-18.0.01.patch` | 12.4 MB | 上游根目录；16x16 字体数据（Unifont 18.0.01），并创建空的 `font_cjk_32x32.h` |
-| 2 | `cjktty-code-6.18.63.patch` | 30 KB | 上游 `v6.x/`；VT/fbcon CJK 渲染、选区、旋转适配，新增 `FONT_CJK*` Kconfig |
-| 3 | `cjktty-add-cjk32x32-font-data.patch` | 44.7 MB | 32x32 字体数据；采用 GPL-2.0 文件头旧版（上游现为 OFL-1.1，避免 GPL 内核混入 OFL 数据） |
-| 4 | `ozhtty-cjktty-font-header-bidi-fix.patch` | 2 KB | ozhtty 增补：去掉两个字体头注释里 4 个原始双向控制字符（U+200E 等），修复 GCC 15 `-Wbidi-chars` + `CONFIG_WERROR=y` 下的编译失败；仅改注释，不改字形数据 |
-| 5 | `ozhtty-console-printk-utf8.patch` | 5 KB | ozhtty 增补：`vt_console_print` 增加 UTF-8 解码，按 CJKTTY 单元表示写宽字符（首格 0xff / 次格 0xfe + Unicode 影子数组 `vc_uni_lines`）。**上游 cjktty 只改造了用户态 tty 写入路径，未处理 printk 控制台输出**，没有此补丁中文翻译在屏幕上会逐字节乱码 |
+| 1 | `common/cjktty-font-unifont-18.0.01.patch` | 12.4 MB | 上游根目录；16x16 字体数据（Unifont 18.0.01），并创建空的 `font_cjk_32x32.h` |
+| 2 | `<版本>/cjktty-code-<版本>.patch` | 30 KB 起 | VT/fbcon CJK 渲染、选区、旋转适配，新增 `FONT_CJK*` Kconfig。6.18 用上游 `cjktty-code-6.18.63.patch`；6.12 用上游 `cjktty-code-6.12.117.patch` 按 6.12.122 重新生成；7.3 按 7.3.11 的 `font_data_t` 字体 API 与旋转代码重构适配 |
+| 3 | `common/cjktty-add-cjk32x32-font-data.patch` | 44.7 MB | 32x32 字体数据；采用 GPL-2.0 文件头旧版（上游现为 OFL-1.1，避免 GPL 内核混入 OFL 数据） |
+| 4 | `common/ozhtty-cjktty-font-header-bidi-fix.patch` | 2 KB | ozhtty 增补：去掉两个字体头注释里 4 个原始双向控制字符（U+200E 等），修复 GCC 15 `-Wbidi-chars` + `CONFIG_WERROR=y` 下的编译失败；仅改注释，不改字形数据 |
+| 5 | `<版本>/ozhtty-console-printk-utf8.patch` | 5 KB | ozhtty 增补：`vt_console_print` 增加 UTF-8 解码，按 CJKTTY 单元表示写宽字符（首格 0xff / 次格 0xfe + Unicode 影子数组 `vc_uni_lines`）。**上游 cjktty 只改造了用户态 tty 写入路径，未处理 printk 控制台输出**，没有此补丁中文翻译在屏幕上会逐字节乱码 |
 
 补充说明：
 
-- 上游代码补丁基于 6.18.63 生成，在 6.18.71 上以 `--fuzz=0` 应用成功（仅行偏移：vt.c +2、fbcon.c +29 行等，无 reject）
+- 每个系列的完整顺序由 `kernel/patches/series/<major.minor>`（`6.12` / `6.18` / `7.3`）定义
+- 6.18 上游代码补丁基于 6.18.63 生成，在 6.18.71 上以 `--fuzz=0` 应用成功（仅行偏移：vt.c +2、fbcon.c +29 行等，无 reject）
 - 字体头补丁应用后的 SHA256（回归核对用）：`afb193cf…` / `c648ff21…`
 - 配置项：`CONFIG_FONT_CJK_16x16=y`、`CONFIG_FONT_CJK_32x32=y`（依赖 `FRAMEBUFFER_CONSOLE && VT_CONSOLE`），片段见 `kernel/configs/ozhtty.config`
 
 ## 一键应用补丁集
 
 ```bash
-# 需从干净的 kernel.org 6.18.71 树开始
+# 需从干净的 kernel.org 对应版本树开始
 source/scripts/apply-kernel-patches.sh source/kernel/tree/linux-6.18.71
 ```
 
-脚本按「字体 16x16 → cjktty 代码 → 字体 32x32 → bidi 注释修复 → KIF hook →
-KIF config → KIF builtin → console-printk UTF-8」顺序应用，全部 `--fuzz=0 --batch --forward`，
-最后把生成的 `i18n/src/ozhtty_i18n_table.inc` 复制到 `kernel/printk/ozhtty-i18n-table.inc`。
+脚本从目标树 `Makefile` 读 `VERSION.PATCHLEVEL` 选 `patches/series/<major.minor>`（无对应
+清单时报错并列出已支持系列），按清单顺序以 `--fuzz=0 --batch --forward` 应用
+「字体 16x16 → cjktty 代码 → 字体 32x32 → bidi 注释修复 → KIF hook → KIF config →
+KIF builtin → console-printk UTF-8」，最后把 `kif/common/` 三份 C 源码与生成的
+`i18n/src/ozhtty_i18n_table.inc` 复制进内核树。
 
 ## 翻译表（阶段二进行中 · 387 条）
 
@@ -276,4 +312,6 @@ NF_TABLES（docker/iptables-nft）、ASUS_WMI/WIRELESS/INTEL_HID_EVENT。
 - [ ] 阶段二批次五：按实机测试发现补漏（不设固定条数；「关键消息覆盖」完成口径）
 - [ ] 阶段二：systemd / locale 全链路中文显示验证
 - [ ] 阶段二：物理机兼容性测试（deb 路线，Plasma 桌面触摸板终局验证）
-- [ ] 7.3 源码树与补丁（预留）
+- [x] 补丁跨内核版本通用化（2026-12-26）：`patches/series/{6.12,6.18,7.3}` 清单 +
+  `common/` 共用字体与 KIF 源码；6.12.122 / 7.3.11 干净树补丁应用、配置、完整编译通过
+- [x] 7.3 源码树与补丁适配（fs/fbcon `font_data_t` API 与旋转重构）

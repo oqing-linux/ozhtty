@@ -13,8 +13,10 @@ the character console display Chinese, without polluting the log pipeline or wea
 > only handles writes from user space) and the kernel-log translation framework (KIF). The
 > patch-by-patch breakdown is under «Acknowledgements» at the end.
 
-- Anchored to [kernel.org vanilla 6.18.71 LTS](https://kernel.org/) (6.18 is maintained
+- Primary anchor: [kernel.org vanilla 6.18.71 LTS](https://kernel.org/) (6.18 is maintained
   until 2028-12); no distribution-specific patches
+- The patch set is organised per kernel series and supports **6.12.x / 6.18.x / 7.3.x**
+  (the scripts detect the version from the source tree and pick the matching series)
 - Verified end to end in qemu: **Chinese on the framebuffer screen / English on the serial
   log**, switchable at runtime
 - Verified on real hardware: the test ISO booted through Ventoy shows Chinese kernel logs
@@ -115,7 +117,7 @@ build.sh                   one-shot build (patches → kernel → translation mo
 ozhtty/                    project documents
 └── ozhtty中文TTY汉化技术文档.md        technical specification (Chinese)
 source/                    source root (see source/README.md, Chinese)
-├── kernel/patches/        kernel patches: cjktty display layer + KIF framework (6.18)
+├── kernel/patches/        kernel patches: cjktty display layer + KIF framework (per-version series/ manifests)
 ├── kernel/configs/        kernel config fragment
 ├── i18n/                  translation module (LKM), PO translation table, generator and unit tests
 ├── scripts/               patch application, test ISO, deb packaging, qemu smoke test
@@ -124,7 +126,9 @@ docs/images/               README screenshots
 ```
 
 The 16x16 / 32x32 bitmap font data is not in a separate directory; it ships inside the
-patch files (`source/kernel/patches/cjktty/6.18/`).
+version-independent patch files (`source/kernel/patches/cjktty/common/`). Version-specific
+code patches live in `source/kernel/patches/cjktty/<version>/`, with the application order
+in `patches/series/<major.minor>`.
 
 ## Quick start
 
@@ -139,7 +143,8 @@ sudo apt install build-essential bc libncurses-dev libelf-dev libssl-dev \
     flex bison libudev-dev dwarves zstd cpio kmod rsync patch \
     busybox-static genisoimage mtools grub-pc-bin grub-efi-amd64-bin
 
-# 1. Download vanilla kernel.org 6.18.71 yourself, verify and unpack
+# 1. Download vanilla kernel.org kernel yourself, verify and unpack (6.18.71 shown;
+#    6.12.x / 7.3.x also supported, their SHA256s are in the build.sh error message)
 wget https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.71.tar.xz
 echo "d11c81147c62c5e79497a5b21c53e157cc76ffca768b677f52d8433664896536  linux-6.18.71.tar.xz" | sha256sum -c
 tar xf linux-6.18.71.tar.xz -C source/kernel/tree/
@@ -172,11 +177,13 @@ Other targets:
 
 `./build.sh` never downloads anything for you: if the source tree is not in the default
 location it stops with the steps above. Options: `JOBS=N` parallel jobs, `TREE=DIR` source
-tree location, `OUT=DIR` output directory.
+tree location, `KVER=X.Y.Z` default tree name, `OUT=DIR` output directory. When no tree is
+given, the highest-numbered `source/kernel/tree/linux-*` tree is used.
 
-> **Verification scope**: `./build.sh` has so far only been run incrementally on an
-> already-built kernel tree. The complete path from a freshly unpacked source tree to an
-> ISO has not been tested yet (the patching step has been verified on a clean tree).
+> **Verification scope**: patch application + configuration + full kernel build
+> (`bzImage`/`vmlinux` + modules) has been tested on freshly unpacked 6.12.122 and 7.3.11
+> trees (the 6.18.71 main tree was verified earlier); the whole fresh-tree chain through
+> the translation module / ISO / debs has not been tested end to end yet.
 
 ## What you should see after boot
 
@@ -209,8 +216,8 @@ If something looks wrong:
 
    ![VGA text-mode stage](docs/images/vga-text-mode.png)
 
-2. Only kernel.org 6.18.71 on x86_64 is supported; there are no patches for other
-   versions or architectures.
+2. Only kernel.org vanilla 6.12.x / 6.18.x / 7.3.x on x86_64 are supported (primary
+   anchor 6.18.71); there are no patches for other versions or architectures.
 3. Translation covers error alerts and system milestones only (387 entries); driver probe
    details stay in English.
 4. Rare characters outside the Basic Multilingual Plane (such as `𰻝`) show as placeholder
@@ -252,10 +259,11 @@ sudo dpkg -i linux-image-6.18.71-ozhtty_*.deb   # own version name, does not rep
 ## Acknowledgements
 
 The Chinese display layer is based on [CJKTTY](https://github.com/gentoo-zh/cjktty-patches)
-(upstream repository gentoo-zh/cjktty-patches). The three upstream patches in
-`source/kernel/patches/cjktty/6.18/` — the 16x16 Unifont font, the VT/fbcon rendering code
-and the 32x32 font — are applied as-is; ozhtty adds two small patches on top (font-header
-comment clean-up and UTF-8 decoding in `vt_console_print`), listed in
+(upstream repository gentoo-zh/cjktty-patches). The 16x16 Unifont and 32x32 font data
+patches in `source/kernel/patches/cjktty/common/` are applied as-is; the VT/fbcon rendering
+code patch in `cjktty/6.18/` comes from upstream (`cjktty-code-6.18.63.patch`), and the 6.12
+and 7.3 variants are adapted to their respective kernels; ozhtty adds small patches on top
+(font-header comment clean-up and UTF-8 decoding in `vt_console_print`), listed in
 [source/README.md](source/README.md) (Chinese). The kernel-log translation framework (KIF)
 and the translation table are ozhtty's own work.
 

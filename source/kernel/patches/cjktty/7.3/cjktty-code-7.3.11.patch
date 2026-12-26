@@ -1,0 +1,930 @@
+--- a/drivers/tty/vt/selection.c
++++ b/drivers/tty/vt/selection.c
+@@ -48,6 +48,15 @@
+ 	.start = -1,
+ };
+ 
++static bool is_cjk_continuation(const struct vc_data *vc, int offset)
++{
++	bool continuation;
++
++	vc_uniscr_get_cjk(vc, offset / vc->vc_size_row,
++			  offset % vc->vc_size_row / 2, &continuation);
++	return continuation;
++}
++
+ /* clear_selection, highlight and highlight_pointer can be called
+    from interrupt (via scrollback/front) */
+ 
+@@ -242,6 +251,9 @@
+ 			}
+ 			obp = bp;
+ 		}
++		if (IS_ENABLED(CONFIG_FONT_CJK) && i + 2 <= vc_sel.end &&
++		    is_cjk_continuation(vc_sel.cons, i + 2))
++			i += 2;
+ 	}
+ 	vc_sel.buf_len = bp - vc_sel.buffer;
+ 
+--- a/drivers/tty/vt/vt.c
++++ b/drivers/tty/vt/vt.c
+@@ -3096,6 +3096,40 @@
+ #define UCS_VS16	0xfe0f	/* Variation Selector 16 */
+ #define UCS_REPLACEMENT	0xfffd	/* Replacement Character */
+ 
++#ifdef CONFIG_FONT_CJK
++/* Console lock held; zero means that this cell uses the ordinary font. */
++u32 vc_uniscr_get_cjk(const struct vc_data *vc, unsigned int row,
++		      unsigned int col, bool *continuation)
++{
++	u32 uc;
++	u16 *p, mask = vc->vc_hi_font_mask | 0xff;
++	int glyph, charmask = vc->vc_hi_font_mask ? 0x1ff : 0xff;
++
++	*continuation = false;
++	if (!vc->vc_utf || !vc->vc_uni_lines ||
++	    row >= vc->vc_rows || col >= vc->vc_cols)
++		return 0;
++	uc = vc->vc_uni_lines[row][col];
++	p = screenpos(vc, row * vc->vc_size_row + col * 2, false);
++	if ((vcs_scr_readw(vc, p) & mask) == 0xfe && uc == UCS_ZWS) {
++		*continuation = true;
++		if (!col || (vcs_scr_readw(vc, p - 1) & mask) != 0xff)
++			return UCS_ZWS;
++		uc = vc->vc_uni_lines[row][col - 1];
++	} else if ((vcs_scr_readw(vc, p) & mask) != 0xff) {
++		return 0;
++	}
++	if (uc <= 0xff || uc == UCS_ZWS)
++		return *continuation ? UCS_ZWS : 0;
++	glyph = conv_uni_to_pc((struct vc_data *)vc, uc);
++	if (glyph == -1 || (glyph >= 0 && glyph <= charmask &&
++			   glyph < vc->vc_font.charcount))
++		return *continuation ? UCS_ZWS : 0;
++	return uc;
++}
++EXPORT_SYMBOL_GPL(vc_uniscr_get_cjk);
++#endif
++
+ static int vc_process_ucs(struct vc_data *vc, int *c, int *tc)
+ {
+ 	u32 prev_c, curr_c = *c;
+@@ -3202,6 +3236,7 @@
+ 	u16 himask = vc->vc_hi_font_mask;
+ 	u8 width = 1;
+ 	bool inverse = false;
++	bool cjk = IS_ENABLED(CONFIG_FONT_CJK) && !vc_uniscr_check(vc);
+ 
+ 	if (vc->vc_utf && !vc->vc_disp_ctrl) {
+ 		width = vc_process_ucs(vc, &c, &tc);
+@@ -3210,7 +3245,16 @@
+ 	}
+ 
+ 	/* Now try to find out how to display it */
+-	tc = vc_get_glyph(vc, tc);
++	if (cjk && c > 0xff) {
++		tc = conv_uni_to_pc(vc, tc);
++		cjk = tc < -1 || tc > (himask ? 0x1ff : 0xff) ||
++		      tc >= (int)vc->vc_font.charcount;
++		if (cjk)
++			tc = 0xff;
++	} else {
++		cjk = false;
++		tc = vc_get_glyph(vc, tc);
++	}
+ 	if (tc == -1)
+ 		return -1; /* nothing to display */
+ 	if (tc < 0) {
+@@ -3224,6 +3268,13 @@
+ 	}
+ 
+ 	next_c = c;
++	if (IS_ENABLED(CONFIG_FONT_CJK)) {
++		if (width == 2 && !vc->vc_need_wrap &&
++		    vc->state.x == vc->vc_cols - 1) {
++			vc->vc_need_wrap = vc->vc_decawm;
++			draw->to = vc->vc_pos + 2;
++		}
++	}
+ 	while (1) {
+ 		if (vc->vc_need_wrap || vc->vc_decim)
+ 			con_flush(vc, draw);
+@@ -3257,10 +3308,14 @@
+ 		if (!--width)
+ 			break;
+ 
+-		/* A space is printed in the second column */
+-		tc = conv_uni_to_pc(vc, ' ');
+-		if (tc < 0)
+-			tc = ' ';
++		if (cjk) {
++			tc = 0xfe;
++		} else {
++			/* A space is printed in the second column */
++			tc = conv_uni_to_pc(vc, ' ');
++			if (tc < 0)
++				tc = ' ';
++		}
+ 		/*
+ 		 * Store a zero-width space in the Unicode screen given that
+ 		 * the previous code point is semantically double width.
+@@ -5105,6 +5160,18 @@
+ 
+ void vcs_scr_writew(struct vc_data *vc, u16 val, u16 *org)
+ {
++	unsigned long addr = (unsigned long)org;
++	u16 mask = vc->vc_hi_font_mask | 0xff;
++
++	if (IS_ENABLED(CONFIG_FONT_CJK) && vc->vc_uni_lines &&
++	    ((vcs_scr_readw(vc, org) ^ val) & mask) &&
++	    addr >= vc->vc_origin && addr < vc->vc_scr_end) {
++		unsigned int offset = addr - vc->vc_origin;
++		u16 glyph = (val & 0xff) | ((val & vc->vc_hi_font_mask) ? 0x100 : 0);
++
++		vc->vc_uni_lines[offset / vc->vc_size_row][offset % vc->vc_size_row / 2] =
++			inverse_translate(vc, glyph, true);
++	}
+ 	scr_writew(val, org);
+ 	if ((unsigned long)org == vc->vc_pos) {
+ 		softcursor_original = -1;
+--- a/drivers/video/fbdev/core/bitblit.c
++++ b/drivers/video/fbdev/core/bitblit.c
+@@ -16,6 +16,9 @@
+ #include <linux/fb.h>
+ #include <linux/vt_kern.h>
+ #include <linux/console.h>
++#ifdef CONFIG_FONT_CJK
++#include <linux/font.h>
++#endif
+ #include <asm/types.h>
+ #include "fbcon.h"
+ #include "fbcon_rotate.h"
+@@ -43,6 +46,91 @@
+ 	}
+ }
+ 
++
++#ifdef CONFIG_FONT_CJK
++u8 *font_bits(struct vc_data *vc, u16 ch, u32 c_utf, bool continuation,
++	      u32 cellsize, struct fbcon_par *par)
++{
++	const char *fontname = vc->vc_font.width == 8 && vc->vc_font.height == 16 ?
++		"CJK16x16" : vc->vc_font.width == 16 && vc->vc_font.height == 32 ?
++		"CJK32x32" : NULL;
++
++	if (c_utf > 0xffff)
++		c_utf = 0xfffd;
++
++#ifdef CONFIG_FRAMEBUFFER_CONSOLE_ROTATION
++	if (par) {
++		static u8 blank[DIV_ROUND_UP(FB_MAX_BLIT_WIDTH, 8) * FB_MAX_BLIT_HEIGHT];
++		const struct font_desc *font;
++		u8 *fontdata;
++		u32 cellsize_utf, size;
++		size_t offset;
++
++		if (!par->rotated.fontdata || !par->rotated.buf ||
++		    par->rotated.bufsize < cellsize ||
++		    font_data_buf(par->rotated.fontdata) != vc->vc_font.data)
++			return blank;
++		if (!c_utf) {
++			if (ch >= vc->vc_font.charcount ||
++			    ((size_t)ch + 1) * cellsize > par->rotated.bufsize)
++				ch = 0;
++			return par->rotated.buf + ch * cellsize;
++		}
++
++		font = fontname ? find_font(fontname) : NULL;
++		if (!font || !font->data)
++			return par->rotated.buf;
++		if (font->data == par->rotated.fontdata) {
++			fontdata = par->rotated.buf;
++			size = par->rotated.bufsize;
++		} else {
++			if (!par->rotated.buf_utf ||
++			    par->rotated.fontdata_utf != font->data)
++				return par->rotated.buf;
++			fontdata = par->rotated.buf_utf;
++			size = par->rotated.bufsize_utf;
++		}
++
++		cellsize_utf = par->rotated.buf_rotate % 2 ?
++			font_glyph_pitch(font->height) * font->width :
++			font_glyph_pitch(font->width) * font->height;
++		offset = (size_t)c_utf * 2 + continuation;
++		if (cellsize != cellsize_utf || offset >= font->charcount)
++			return par->rotated.buf;
++		offset *= cellsize_utf;
++		if (offset + cellsize > size)
++			return par->rotated.buf;
++		return fontdata + offset;
++	} else
++#endif
++	{
++		const struct font_desc *font;
++		const u8 *fontdata;
++		u32 cellsize_utf;
++		size_t offset;
++
++		if (!c_utf) {
++			if (ch >= vc->vc_font.charcount)
++				ch = 0;
++			return (u8 *)vc->vc_font.data + ch * cellsize;
++		}
++
++		font = fontname ? find_font(fontname) : NULL;
++		if (!font || !font->data)
++			return (u8 *)vc->vc_font.data;
++		cellsize_utf = font_glyph_pitch(font->width) * font->height;
++		offset = (size_t)c_utf * 2 + continuation;
++		if (cellsize != cellsize_utf || offset >= font->charcount)
++			return (u8 *)vc->vc_font.data;
++		fontdata = font_data_buf(font->data);
++		offset *= cellsize_utf;
++		if (offset + cellsize > font_data_size(font->data))
++			return (u8 *)vc->vc_font.data;
++		return (u8 *)fontdata + offset;
++	}
++}
++#endif
++
+ static void bit_bmove(struct vc_data *vc, struct fb_info *info, int sy,
+ 		      int sx, int dy, int dx, int height, int width)
+ {
+@@ -79,16 +167,31 @@
+ 				     struct fb_image *image, u8 *buf, u8 *dst)
+ {
+ 	u16 charmask = vc->vc_hi_font_mask ? 0x1ff : 0xff;
+-	unsigned int charcnt = vc->vc_font.charcount;
+ 	u32 idx = vc->vc_font.width >> 3;
+ 	const u8 *src;
++#ifdef CONFIG_FONT_CJK
++	struct fbcon_par *par = info->fbcon_par;
++	u32 y = (image->dy / vc->vc_font.height + par->p->vrows -
++		 par->p->yscroll) % par->p->vrows;
++	u32 x = image->dx / vc->vc_font.width;
++#endif
+ 
+ 	while (cnt--) {
+-		u16 ch = scr_readw(s++) & charmask;
+-
+-		if (ch >= charcnt)
+-			ch = 0;
+-		src = vc->vc_font.data + (unsigned int)ch * cellsize;
++#ifdef CONFIG_FONT_CJK
++		bool continuation;
++		u32 c_utf = vc_uniscr_get_cjk(vc, y, x++, &continuation);
++
++		src = font_bits(vc, scr_readw(s++) & charmask, c_utf,
++				continuation, cellsize, NULL);
++#else
++		{
++			u16 ch = scr_readw(s++) & charmask;
++
++			if (ch >= vc->vc_font.charcount)
++				ch = 0;
++			src = vc->vc_font.data + (unsigned int)ch * cellsize;
++		}
++#endif
+ 
+ 		if (attr) {
+ 			update_attr(buf, src, attr, vc);
+@@ -116,18 +219,33 @@
+ 				       u8 *dst)
+ {
+ 	u16 charmask = vc->vc_hi_font_mask ? 0x1ff : 0xff;
+-	unsigned int charcnt = vc->vc_font.charcount;
+ 	u32 shift_low = 0, mod = vc->vc_font.width % 8;
+ 	u32 shift_high = 8;
+ 	u32 idx = vc->vc_font.width >> 3;
+ 	const u8 *src;
++#ifdef CONFIG_FONT_CJK
++	struct fbcon_par *par = info->fbcon_par;
++	u32 y = (image->dy / vc->vc_font.height + par->p->vrows -
++		 par->p->yscroll) % par->p->vrows;
++	u32 x = image->dx / vc->vc_font.width;
++#endif
+ 
+ 	while (cnt--) {
+-		u16 ch = scr_readw(s++) & charmask;
+-
+-		if (ch >= charcnt)
+-			ch = 0;
+-		src = vc->vc_font.data + (unsigned int)ch * cellsize;
++#ifdef CONFIG_FONT_CJK
++		bool continuation;
++		u32 c_utf = vc_uniscr_get_cjk(vc, y, x++, &continuation);
++
++		src = font_bits(vc, scr_readw(s++) & charmask, c_utf,
++				continuation, cellsize, NULL);
++#else
++		{
++			u16 ch = scr_readw(s++) & charmask;
++
++			if (ch >= vc->vc_font.charcount)
++				ch = 0;
++			src = vc->vc_font.data + (unsigned int)ch * cellsize;
++		}
++#endif
+ 
+ 		if (attr) {
+ 			update_attr(buf, src, attr, vc);
+@@ -278,12 +396,23 @@
+ 
+ 	c = scr_readw((u16 *) vc->vc_pos);
+ 	attribute = get_attribute(info, c);
++#ifdef CONFIG_FONT_CJK
++	{
++		bool continuation;
++		u32 c_utf = vc_uniscr_get_cjk(vc, vc->state.y, vc->state.x,
++					     &continuation);
++
++		src = font_bits(vc, c & charmask, c_utf, continuation,
++				w * vc->vc_font.height, NULL);
++	}
++#else
+ 	c &= charmask;
+ 
+ 	/* Clamp to font size, same as bit_putcs_aligned() */
+ 	if (c >= vc->vc_font.charcount)
+ 		c = 0;
+ 	src = vc->vc_font.data + (c * (w * vc->vc_font.height));
++#endif
+ 
+ 	if (par->cursor_state.image.data != (const char *)src ||
+ 	    par->cursor_reset) {
+--- a/drivers/video/fbdev/core/fbcon.c
++++ b/drivers/video/fbdev/core/fbcon.c
+@@ -824,6 +824,9 @@
+ 		kfree(par->cursor_src);
+ #ifdef CONFIG_FRAMEBUFFER_CONSOLE_ROTATION
+ 		kfree(par->rotated.buf);
++#ifdef CONFIG_FONT_CJK
++		kfree(par->rotated.buf_utf);
++#endif
+ #endif
+ 		kfree(info->fbcon_par);
+ 		info->fbcon_par = NULL;
+@@ -1187,7 +1190,8 @@
+ 
+ 	vc->vc_can_do_color = (fb_get_color_depth(&info->var, &info->fix)!=1);
+ 	vc->vc_complement_mask = vc->vc_can_do_color ? 0x7700 : 0x0800;
+-	if (vc->vc_font.charcount == 256) {
++	if (IS_ENABLED(CONFIG_FONT_CJK) ?
++	    vc->vc_font.charcount != 512 : vc->vc_font.charcount == 256) {
+ 		vc->vc_hi_font_mask = 0;
+ 	} else {
+ 		vc->vc_hi_font_mask = 0x100;
+@@ -1509,7 +1513,8 @@
+ 	par->var = info->var;
+ 	vc->vc_can_do_color = (fb_get_color_depth(&info->var, &info->fix)!=1);
+ 	vc->vc_complement_mask = vc->vc_can_do_color ? 0x7700 : 0x0800;
+-	if (vc->vc_font.charcount == 256) {
++	if (IS_ENABLED(CONFIG_FONT_CJK) ?
++	    vc->vc_font.charcount != 512 : vc->vc_font.charcount == 256) {
+ 		vc->vc_hi_font_mask = 0;
+ 	} else {
+ 		vc->vc_hi_font_mask = 0x100;
+@@ -1748,6 +1753,7 @@
+ 
+ static void fbcon_redraw(struct vc_data *vc, int line, int count, int offset)
+ {
++	u16 charmask = vc->vc_hi_font_mask ? 0x1ff : 0xff;
+ 	unsigned short *d = (unsigned short *)
+ 	    (vc->vc_origin + vc->vc_size_row * line);
+ 	unsigned short *s = d + offset;
+@@ -1770,7 +1776,10 @@
+ 					start = s;
+ 				}
+ 			}
+-			if (c == scr_readw(d)) {
++			if ((!IS_ENABLED(CONFIG_FONT_CJK) ||
++			     ((c & charmask) != 0xff &&
++			      (c & charmask) != 0xfe)) &&
++			    c == scr_readw(d)) {
+ 				if (s > start) {
+ 					fbcon_putcs(vc, start, s - start,
+ 						     line, x);
+@@ -2258,7 +2267,8 @@
+ 	vc->vc_can_do_color = (fb_get_color_depth(&info->var, &info->fix)!=1);
+ 	vc->vc_complement_mask = vc->vc_can_do_color ? 0x7700 : 0x0800;
+ 
+-	if (vc->vc_font.charcount > 256)
++	if (IS_ENABLED(CONFIG_FONT_CJK) ?
++	    vc->vc_font.charcount == 512 : vc->vc_font.charcount > 256)
+ 		vc->vc_complement_mask <<= 1;
+ 
+ 	updatescrollmode(p, info, vc);
+@@ -2503,8 +2513,12 @@
+ 	}
+ 
+ #ifdef CONFIG_FRAMEBUFFER_CONSOLE_ROTATION
+-	if (rotated_saved)
++	if (rotated_saved) {
+ 		kfree(saved_rotated.buf);
++#ifdef CONFIG_FONT_CJK
++		kfree(saved_rotated.buf_utf);
++#endif
++	}
+ #endif
+ 	if (old_fontdata)
+ 		font_data_put(old_fontdata);
+@@ -2519,6 +2533,9 @@
+ 	 */
+ 	if (rotated_saved) {
+ 		kfree(par->rotated.buf);
++#ifdef CONFIG_FONT_CJK
++		kfree(par->rotated.buf_utf);
++#endif
+ 		par->rotated = saved_rotated;
+ 	}
+ #endif
+--- a/drivers/video/fbdev/core/fbcon.h
++++ b/drivers/video/fbdev/core/fbcon.h
+@@ -16,6 +16,7 @@
+ #include <linux/types.h>
+ #include <linux/vt_buffer.h>
+ #include <linux/vt_kern.h>
++#include <linux/selection.h>
+ #include <linux/workqueue.h>
+ 
+ #include <asm/io.h>
+@@ -81,6 +82,11 @@
+ 	unsigned int buf_width;      /* geometry of source font */
+ 	unsigned int buf_height;
+ 	unsigned int buf_charcount;
++#ifdef CONFIG_FONT_CJK
++	u8 *buf_utf;                 /* rotated CJK font glyphs */
++	size_t bufsize_utf;
++	font_data_t *fontdata_utf;   /* source CJK font */
++#endif
+ };
+ #endif
+ 
+@@ -209,6 +215,10 @@
+ #endif
+ extern void fbcon_set_bitops_ur(struct fbcon_par *par);
+ extern int  soft_cursor(struct fb_info *info, struct fb_cursor *cursor);
++#ifdef CONFIG_FONT_CJK
++extern u8 *font_bits(struct vc_data *vc, u16 ch, u32 c_utf, bool continuation,
++		     u32 cellsize, struct fbcon_par *par);
++#endif
+ 
+ void fbcon_fill_cursor_mask(struct fbcon_par *par, struct vc_data *vc, unsigned char *mask);
+ 
+--- a/drivers/video/fbdev/core/fbcon_ccw.c
++++ b/drivers/video/fbdev/core/fbcon_ccw.c
+@@ -104,9 +104,24 @@
+ 	u16 charmask = vc->vc_hi_font_mask ? 0x1ff : 0xff;
+ 	u32 idx = font_glyph_pitch(vc->vc_font.height);
+ 	u8 *src;
++#ifdef CONFIG_FONT_CJK
++	u32 y = image->dx / vc->vc_font.height;
++	u32 x = (GETVYRES(par->p, info) - image->dy) /
++		vc->vc_font.width - 1;
++
++	y = (y + par->p->vrows - par->p->yscroll) % par->p->vrows;
++#endif
+ 
+ 	while (cnt--) {
++#ifdef CONFIG_FONT_CJK
++		bool continuation;
++		u32 c_utf = vc_uniscr_get_cjk(vc, y, x--, &continuation);
++
++		src = font_bits(vc, scr_readw(s--) & charmask, c_utf,
++				continuation, cellsize, par);
++#else
+ 		src = par->rotated.buf + (scr_readw(s--) & charmask) * cellsize;
++#endif
+ 
+ 		if (attr) {
+ 			ccw_update_attr(buf, src, attr, vc);
+@@ -231,6 +246,10 @@
+ 	int err = 1, dx, dy;
+ 	char *src;
+ 	u32 vyres = GETVYRES(par->p, info);
++#ifdef CONFIG_FONT_CJK
++	bool continuation;
++	u32 c_utf;
++#endif
+ 
+ 	if (!par->rotated.buf)
+ 		return;
+@@ -239,7 +258,14 @@
+ 
+  	c = scr_readw((u16 *) vc->vc_pos);
+ 	attribute = get_attribute(info, c);
++#ifdef CONFIG_FONT_CJK
++	c_utf = vc_uniscr_get_cjk(vc, vc->state.y, vc->state.x, &continuation);
++
++	src = font_bits(vc, c & charmask, c_utf, continuation,
++			w * vc->vc_font.width, par);
++#else
+ 	src = par->rotated.buf + ((c & charmask) * (w * vc->vc_font.width));
++#endif
+ 
+ 	if (par->cursor_state.image.data != src ||
+ 	    par->cursor_reset) {
+--- a/drivers/video/fbdev/core/fbcon_cw.c
++++ b/drivers/video/fbdev/core/fbcon_cw.c
+@@ -89,9 +89,24 @@
+ 	u16 charmask = vc->vc_hi_font_mask ? 0x1ff : 0xff;
+ 	u32 idx = font_glyph_pitch(vc->vc_font.height);
+ 	u8 *src;
++#ifdef CONFIG_FONT_CJK
++	u32 y = (GETVXRES(par->p, info) - image->dx) /
++		vc->vc_font.height - 1;
++	u32 x = image->dy / vc->vc_font.width;
++
++	y = (y + par->p->vrows - par->p->yscroll) % par->p->vrows;
++#endif
+ 
+ 	while (cnt--) {
++#ifdef CONFIG_FONT_CJK
++		bool continuation;
++		u32 c_utf = vc_uniscr_get_cjk(vc, y, x++, &continuation);
++
++		src = font_bits(vc, scr_readw(s++) & charmask, c_utf,
++				continuation, cellsize, par);
++#else
+ 		src = par->rotated.buf + (scr_readw(s++) & charmask) * cellsize;
++#endif
+ 
+ 		if (attr) {
+ 			cw_update_attr(buf, src, attr, vc);
+@@ -214,6 +229,10 @@
+ 	int err = 1, dx, dy;
+ 	char *src;
+ 	u32 vxres = GETVXRES(par->p, info);
++#ifdef CONFIG_FONT_CJK
++	bool continuation;
++	u32 c_utf;
++#endif
+ 
+ 	if (!par->rotated.buf)
+ 		return;
+@@ -222,7 +241,14 @@
+ 
+  	c = scr_readw((u16 *) vc->vc_pos);
+ 	attribute = get_attribute(info, c);
++#ifdef CONFIG_FONT_CJK
++	c_utf = vc_uniscr_get_cjk(vc, vc->state.y, vc->state.x, &continuation);
++
++	src = font_bits(vc, c & charmask, c_utf, continuation,
++			w * vc->vc_font.width, par);
++#else
+ 	src = par->rotated.buf + ((c & charmask) * (w * vc->vc_font.width));
++#endif
+ 
+ 	if (par->cursor_state.image.data != src ||
+ 	    par->cursor_reset) {
+--- a/drivers/video/fbdev/core/fbcon_rotate.c
++++ b/drivers/video/fbdev/core/fbcon_rotate.c
+@@ -3,18 +3,60 @@
+  *
+  *      Copyright (C) 2005 Antonino Daplas <adaplas @pol.net>
+  *
+- *  This file is subject to the terms and conditions of the GNU General Public
+- *  License.  See the file COPYING in the main directory of this archive for
+- *  more details.
++ * This file is subject to the terms and conditions of the GNU General Public
++ * License.  See the file COPYING in the main directory of this archive for
++ * more details.
+  */
+ 
+ #include <linux/errno.h>
+ #include <linux/fb.h>
+ #include <linux/font.h>
++#include <linux/slab.h>
+ 
+ #include "fbcon.h"
+ #include "fbcon_rotate.h"
+ 
++#ifdef CONFIG_FONT_CJK
++static const struct font_desc *fbcon_cjk_font(struct vc_data *vc)
++{
++	const char *fontname = vc->vc_font.width == 8 && vc->vc_font.height == 16 ?
++		"CJK16x16" : vc->vc_font.width == 16 && vc->vc_font.height == 32 ?
++		"CJK32x32" : NULL;
++
++	return fontname ? find_font(fontname) : NULL;
++}
++
++static int fbcon_rotate_font_cjk(struct fb_info *info, struct vc_data *vc)
++{
++	struct fbcon_par *par = info->fbcon_par;
++	const struct font_desc *font = fbcon_cjk_font(vc);
++	unsigned char *buf;
++
++	if (!font || !font->data || font->data == par->rotated.fontdata) {
++		kfree(par->rotated.buf_utf);
++		par->rotated.buf_utf = NULL;
++		par->rotated.bufsize_utf = 0;
++		par->rotated.fontdata_utf = NULL;
++		return 0;
++	}
++
++	buf = font_data_rotate(font->data, font->width, font->height,
++			       font->charcount, par->rotated.buf_rotate,
++			       par->rotated.buf_utf, &par->rotated.bufsize_utf);
++	if (IS_ERR(buf)) {
++		kfree(par->rotated.buf_utf);
++		par->rotated.buf_utf = NULL;
++		par->rotated.bufsize_utf = 0;
++		par->rotated.fontdata_utf = NULL;
++		return PTR_ERR(buf);
++	}
++
++	par->rotated.buf_utf = buf;
++	par->rotated.fontdata_utf = font->data;
++	return 0;
++}
++#endif
++
+ int fbcon_rotate_font(struct fb_info *info, struct vc_data *vc)
+ {
+ 	struct fbcon_par *par = info->fbcon_par;
+@@ -49,6 +91,12 @@
+ 
+ 	par->rotated.buf = buf;
+ 
++#ifdef CONFIG_FONT_CJK
++	ret = fbcon_rotate_font_cjk(info, vc);
++	if (ret)
++		goto err_kfree;
++#endif
++
+ 	return 0;
+ 
+ err_kfree:
+--- a/drivers/video/fbdev/core/fbcon_ud.c
++++ b/drivers/video/fbdev/core/fbcon_ud.c
+@@ -90,9 +90,25 @@
+ 	u16 charmask = vc->vc_hi_font_mask ? 0x1ff : 0xff;
+ 	u32 idx = vc->vc_font.width >> 3;
+ 	u8 *src;
++#ifdef CONFIG_FONT_CJK
++	u32 y = (GETVYRES(par->p, info) - image->dy) /
++		vc->vc_font.height - 1;
++	u32 x = (GETVXRES(par->p, info) - image->dx) /
++		vc->vc_font.width - 1;
++
++	y = (y + par->p->vrows - par->p->yscroll) % par->p->vrows;
++#endif
+ 
+ 	while (cnt--) {
++#ifdef CONFIG_FONT_CJK
++		bool continuation;
++		u32 c_utf = vc_uniscr_get_cjk(vc, y, x--, &continuation);
++
++		src = font_bits(vc, scr_readw(s--) & charmask, c_utf,
++				continuation, cellsize, par);
++#else
+ 		src = par->rotated.buf + (scr_readw(s--) & charmask) * cellsize;
++#endif
+ 
+ 		if (attr) {
+ 			ud_update_attr(buf, src, attr, vc);
+@@ -125,9 +141,25 @@
+ 	u32 shift_high = 8;
+ 	u32 idx = vc->vc_font.width >> 3;
+ 	u8 *src;
++#ifdef CONFIG_FONT_CJK
++	u32 y = (GETVYRES(par->p, info) - image->dy) /
++		vc->vc_font.height - 1;
++	u32 x = (GETVXRES(par->p, info) - image->dx) /
++		vc->vc_font.width - 1;
++
++	y = (y + par->p->vrows - par->p->yscroll) % par->p->vrows;
++#endif
+ 
+ 	while (cnt--) {
++#ifdef CONFIG_FONT_CJK
++		bool continuation;
++		u32 c_utf = vc_uniscr_get_cjk(vc, y, x--, &continuation);
++
++		src = font_bits(vc, scr_readw(s--) & charmask, c_utf,
++				continuation, cellsize, par);
++#else
+ 		src = par->rotated.buf + (scr_readw(s--) & charmask) * cellsize;
++#endif
+ 
+ 		if (attr) {
+ 			ud_update_attr(buf, src, attr, vc);
+@@ -261,6 +293,10 @@
+ 	char *src;
+ 	u32 vyres = GETVYRES(par->p, info);
+ 	u32 vxres = GETVXRES(par->p, info);
++#ifdef CONFIG_FONT_CJK
++	bool continuation;
++	u32 c_utf;
++#endif
+ 
+ 	if (!par->rotated.buf)
+ 		return;
+@@ -269,7 +305,14 @@
+ 
+  	c = scr_readw((u16 *) vc->vc_pos);
+ 	attribute = get_attribute(info, c);
++#ifdef CONFIG_FONT_CJK
++	c_utf = vc_uniscr_get_cjk(vc, vc->state.y, vc->state.x, &continuation);
++
++	src = font_bits(vc, c & charmask, c_utf, continuation,
++			w * vc->vc_font.height, par);
++#else
+ 	src = par->rotated.buf + ((c & charmask) * (w * vc->vc_font.height));
++#endif
+ 
+ 	if (par->cursor_state.image.data != src ||
+ 	    par->cursor_reset) {
+--- a/include/linux/font.h
++++ b/include/linux/font.h
+@@ -164,5 +164,9 @@
+ extern const struct font_desc font_vga_6x11;
+ extern const struct font_desc font_vga_8x16;
+ extern const struct font_desc font_vga_8x8;
++#ifdef CONFIG_FONT_CJK
++extern const struct font_desc font_cjk_16x16,
++			font_cjk_32x32;
++#endif
+ 
+ #endif /* _VIDEO_FONT_H */
+--- a/include/linux/selection.h
++++ b/include/linux/selection.h
+@@ -46,6 +46,17 @@
+ void vcs_scr_updated(struct vc_data *vc);
+ 
+ int vc_uniscr_check(struct vc_data *vc);
++#ifdef CONFIG_FONT_CJK
++u32 vc_uniscr_get_cjk(const struct vc_data *vc, unsigned int row,
++		      unsigned int col, bool *continuation);
++#else
++static inline u32 vc_uniscr_get_cjk(const struct vc_data *vc, unsigned int row,
++				   unsigned int col, bool *continuation)
++{
++	*continuation = false;
++	return 0;
++}
++#endif
+ void vc_uniscr_copy_line(const struct vc_data *vc, void *dest, bool viewed,
+ 			 unsigned int row, unsigned int col, unsigned int nr);
+ 
+--- a/lib/fonts/Kconfig
++++ b/lib/fonts/Kconfig
+@@ -139,6 +139,40 @@
+ 	help
+ 	  This font is useful for small displays (OLED).
+ 
++config FONT_CJK
++	bool
++
++config FONT_CJK_16x16
++	bool "CJK 16x16 font" if FONTS
++	depends on FRAMEBUFFER_CONSOLE && VT_CONSOLE
++	select FONT_CJK
++	select CONSOLE_TRANSLATIONS
++	help
++	  A 16x16 console font covering the Unicode Basic Multilingual Plane,
++	  so the framebuffer console can display Chinese, Japanese and Korean
++	  text. Each glyph occupies two 8x16 cells, and the font data adds
++	  about 2 MiB to the kernel image.
++	  Unicode text uses four bytes per screen cell plus row pointers,
++	  doubled while an alternate screen is saved. Rotation needs 2 MiB per
++	  framebuffer console instance, in addition to the ordinary font.
++
++	  If unsure, say N.
++
++config FONT_CJK_32x32
++	bool "CJK 32x32 font" if FONTS
++	depends on FRAMEBUFFER_CONSOLE && VT_CONSOLE
++	select FONT_CJK
++	select CONSOLE_TRANSLATIONS
++	default n
++	help
++	  A 32x32 console font covering the Unicode Basic Multilingual Plane,
++	  for screens on which the 16x16 font is too small to read. Each glyph
++	  occupies two 16x32 cells and the data adds about 8 MiB to the kernel
++	  image. Apply cjktty-add-cjk32x32-font-data.patch before enabling this
++	  option; the build fails if font_cjk_32x32.h is empty.
++
++	  If unsure, say N.
++
+ config FONT_AUTOSELECT
+ 	def_bool y
+ 	depends on !FONT_8x8
+@@ -154,6 +188,8 @@
+ 	depends on !FONT_TER10x18
+ 	depends on !FONT_TER16x32
+ 	depends on !FONT_6x8
++	depends on !FONT_CJK_16x16
++	depends on !FONT_CJK_32x32
+ 	select FONT_8x16
+ 
+ endif # FONT_SUPPORT
+--- a/lib/fonts/Makefile
++++ b/lib/fonts/Makefile
+@@ -19,5 +19,13 @@
+ font-$(CONFIG_FONT_SUN12x22)  += font_sun12x22.o
+ font-$(CONFIG_FONT_TER10x18)  += font_ter10x18.o
+ font-$(CONFIG_FONT_TER16x32)  += font_ter16x32.o
++font-$(CONFIG_FONT_CJK_16x16) += font_cjk_16x16.o
++font-$(CONFIG_FONT_CJK_32x32) += font_cjk_32x32.o
++
++ifeq ($(CONFIG_FONT_CJK_32x32),y)
++ifeq ($(shell test -s $(srctree)/lib/fonts/font_cjk_32x32.h && echo y),)
++$(error CONFIG_FONT_CJK_32x32 requires cjktty-add-cjk32x32-font-data.patch)
++endif
++endif
+ 
+ obj-$(CONFIG_FONT_SUPPORT) += font.o
+--- a/lib/fonts/font.h
++++ b/lib/fonts/font.h
+@@ -34,5 +34,7 @@
+ #define TER16x32_IDX	11
+ #define FONT6x8_IDX	12
+ #define TER10x18_IDX	13
++#define CJK16x16_IDX	14
++#define CJK32x32_IDX	15
+ 
+ #endif
+--- a/lib/fonts/fonts.c
++++ b/lib/fonts/fonts.c
+@@ -322,6 +322,12 @@
+ #ifdef CONFIG_FONT_6x8
+ 	&font_6x8,
+ #endif
++#ifdef CONFIG_FONT_CJK_16x16
++	&font_cjk_16x16,
++#endif
++#ifdef CONFIG_FONT_CJK_32x32
++	&font_cjk_32x32,
++#endif
+ };
+ 
+ #define num_fonts ARRAY_SIZE(fonts)
+--- /dev/null
++++ b/lib/fonts/font_cjk_16x16.c
+@@ -0,0 +1,30 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Font data from GNU Unifont 15.1.04.
++ */
++/***************************************************************/
++/*                                                             */
++/* Font file modified from                                     */
++/* http://blog.chinaunix.net/u/13265/showart.php?id=1008020    */
++/* microcaicai@gmail modifiy it to use in-kernel font solution */
++/*                                                             */
++/***************************************************************/
++
++#include "font.h"
++
++#define FONTDATAMAX (65536 * 32)
++
++static const struct font_data fontdata_cjk_16x16 = {
++	{ 0, 0, FONTDATAMAX, 0 }, {
++	#include "font_cjk_16x16.h"
++}};
++
++const struct font_desc font_cjk_16x16 = {
++	.idx	= CJK16x16_IDX,
++	.name	= "CJK16x16",
++	.width	= 8, /* make cursor appear 8 dot width */
++	.height	= 16,
++	.charcount	= 65536 * 2,
++	.data	= fontdata_cjk_16x16.data,
++	.pref	= 20, /* make it big enough to be chosen */
++};
+--- /dev/null
++++ b/lib/fonts/font_cjk_32x32.c
+@@ -0,0 +1,30 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Font data from GNU Unifont 15.1.04; halfwidth glyphs from Terminus.
++ */
++/***************************************************************/
++/*                                                             */
++/* Font file modified from                                     */
++/* http://blog.chinaunix.net/u/13265/showart.php?id=1008020    */
++/* microcaicai@gmail modifiy it to use in-kernel font solution */
++/*                                                             */
++/***************************************************************/
++
++#include "font.h"
++
++#define FONTDATAMAX (65536 * 128)
++
++static const struct font_data fontdata_cjk_32x32 = {
++	{ 0, 0, FONTDATAMAX, 0 }, {
++	#include "font_cjk_32x32.h"
++}};
++
++const struct font_desc font_cjk_32x32 = {
++	.idx	= CJK32x32_IDX,
++	.name	= "CJK32x32",
++	.width	= 16,
++	.height	= 32,
++	.charcount	= 65536 * 2,
++	.data	= fontdata_cjk_32x32.data,
++	.pref	= -1,
++};

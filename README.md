@@ -11,7 +11,8 @@ CJKTTY，翻译层自研——让内核启动日志与字符终端真正显示�
 > 本项目是在它之上做加法。ozhtty 新增的是两样：内核 printk 输出的中文渲染（上游只处理了
 > 用户态 tty 写入）和自研的内核日志翻译框架（KIF）。补丁明细见文末「致谢」。
 
-- 内核锚定 [kernel.org 原版 6.18.71 LTS](https://kernel.org/)（6.18 分支维护至 2028-12），不背发行版私有补丁
+- 主锚点 [kernel.org 原版 6.18.71 LTS](https://kernel.org/)（6.18 分支维护至 2028-12），不背发行版私有补丁
+- 补丁集按内核系列组织，同时支持 **6.12.x / 6.18.x / 7.3.x**（脚本从源码树自动识别版本并选补丁清单）
 - qemu 端到端验证通过：**帧缓冲屏幕中文 / 串口日志全英文**，运行时可切换
 - 实体机验证通过：Ventoy 启动测试 ISO，在真实硬件上显示中文内核日志（一台笔记本，见「当前状态」）
 - 克隆后一条命令出可启动的测试 ISO（见「快速开始」）
@@ -97,7 +98,7 @@ build.sh                   一键构建（补丁 → 内核 → 翻译模块 →
 ozhtty/                    项目文档
 └── ozhtty中文TTY汉化技术文档.md        技术规格书
 source/                     源码根（详见 source/README.md）
-├── kernel/patches/        内核补丁：cjktty 显示层 + KIF 翻译框架（6.18）
+├── kernel/patches/        内核补丁：cjktty 显示层 + KIF 翻译框架（按版本 series/ 清单）
 ├── kernel/configs/        内核 config 片段
 ├── i18n/                  翻译模块（LKM）、PO 翻译表、生成器与单元测试
 ├── scripts/               补丁应用、测试 ISO、deb 打包、qemu 验证脚本
@@ -105,8 +106,9 @@ source/                     源码根（详见 source/README.md）
 docs/images/               README 截图
 ```
 
-16x16 / 32x32 点阵字体数据不在独立目录里，随补丁文件提供
-（`source/kernel/patches/cjktty/6.18/`）。
+16x16 / 32x32 点阵字体数据不在独立目录里，随跨版本共用的补丁文件提供
+（`source/kernel/patches/cjktty/common/`）；版本相关代码补丁在各版本子目录
+（`source/kernel/patches/cjktty/<版本>/`），应用顺序见 `patches/series/<major.minor>`。
 
 ## 快速开始
 
@@ -120,7 +122,8 @@ sudo apt install build-essential bc libncurses-dev libelf-dev libssl-dev \
     flex bison libudev-dev dwarves zstd cpio kmod rsync patch \
     busybox-static genisoimage mtools grub-pc-bin grub-efi-amd64-bin
 
-# 1. 自行下载 kernel.org 原版 6.18.71 并校验、解包
+# 1. 自行下载 kernel.org 原版内核并校验、解包（示例 6.18.71；也支持 6.12.x / 7.3.x，
+#    其他版本的 SHA256 见 build.sh 报错提示）
 wget https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.71.tar.xz
 echo "d11c81147c62c5e79497a5b21c53e157cc76ffca768b677f52d8433664896536  linux-6.18.71.tar.xz" | sha256sum -c
 tar xf linux-6.18.71.tar.xz -C source/kernel/tree/
@@ -149,10 +152,12 @@ tar xf linux-6.18.71.tar.xz -C source/kernel/tree/
 | `source/scripts/qemu-iso-test.sh [bios\|uefi]` | 无头启动 ISO 做冒烟验证（需 qemu + socat） |
 
 `./build.sh` 不会替你下载任何东西：源码树不在默认位置时直接报错并提示上面的步骤。
-选项：`JOBS=N` 并行度、`TREE=DIR` 源码树位置、`OUT=DIR` 产物目录。
+选项：`JOBS=N` 并行度、`TREE=DIR` 源码树位置、`KVER=X.Y.Z` 指定默认树名、`OUT=DIR` 产物目录。
+源码树未指定时自动选择 `source/kernel/tree/linux-*` 中版本号最高的树。
 
-> **验证范围**：`./build.sh` 目前只在已经编译过的内核树上增量跑通；从一份全新解压的
-> 源码树走到 ISO 的完整过程尚未实测（打补丁这一步已在干净源码树上验证）。
+> **验证范围**：补丁应用 + 配置 + 完整内核编译（`bzImage`/`vmlinux` + 模块）已在全新解压的
+> 6.12.122 与 7.3.11 干净树上实测通过（6.18.71 主树此前已验证）；从全新树一步走到
+> 翻译模块 / ISO / deb 的完整链路尚未整套实测。
 
 ## 启动后应看到什么
 
@@ -180,7 +185,7 @@ tar xf linux-6.18.71.tar.xz -C source/kernel/tree/
 
    ![VGA 文本模式阶段](docs/images/vga-text-mode.png)
 
-2. 只支持 x86_64 的 kernel.org 6.18.71，其他版本和架构没有补丁。
+2. 只支持 x86_64 的 kernel.org 原版 6.12.x / 6.18.x / 7.3.x（主锚点 6.18.71），其他版本和架构没有补丁。
 3. 翻译只覆盖错误告警和系统里程碑（387 条），驱动探测细节保持英文。
 4. 扩展区生僻字（`𰻝` 这类）显示为占位块，不在点阵字体范围内。
 
@@ -218,9 +223,10 @@ sudo dpkg -i linux-image-6.18.71-ozhtty_*.deb   # 独立版本名，不覆盖发
 ## 致谢
 
 中文显示层基于 [CJKTTY](https://github.com/gentoo-zh/cjktty-patches)（上游仓库
-gentoo-zh/cjktty-patches）。`source/kernel/patches/cjktty/6.18/` 里的三份上游补丁——
-16x16 Unifont 字体、VT/fbcon 中文渲染代码、32x32 字体——原样应用；ozhtty 在其上增补
-两份小补丁（字体头注释清理、`vt_console_print` 的 UTF-8 解码），补丁明细见
+gentoo-zh/cjktty-patches）。`source/kernel/patches/cjktty/common/` 里的 16x16 Unifont
+字体与 32x32 字体数据补丁原样应用，`cjktty/6.18/` 的 VT/fbcon 中文渲染代码补丁取自上游
+（`cjktty-code-6.18.63.patch`），6.12 / 7.3 的代码补丁按对应版本适配；ozhtty 在其上增补
+小补丁（字体头注释清理、`vt_console_print` 的 UTF-8 解码），补丁明细见
 [source/README.md](source/README.md)。内核日志翻译框架（KIF）与翻译表为 ozhtty 自研。
 
 ## 许可

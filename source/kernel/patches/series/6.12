@@ -1,0 +1,9 @@
+# ozhtty patch series for Linux 6.12.x
+cjktty/common/cjktty-font-unifont-18.0.01.patch
+cjktty/6.12/cjktty-code-6.12.117.patch
+cjktty/common/cjktty-add-cjk32x32-font-data.patch
+cjktty/common/ozhtty-cjktty-font-header-bidi-fix.patch
+kif/6.12/0002-kif-hook.patch
+kif/6.12/0003-kif-config.patch
+kif/6.12/0004-kif-builtin.patch
+cjktty/6.12/ozhtty-console-printk-utf8.patch

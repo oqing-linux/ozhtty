@@ -1,10 +1,13 @@
 #!/bin/bash
-# ozhtty one-shot build: pristine linux-6.18.71 source tree -> patched tree
+# ozhtty one-shot build: pristine kernel source tree -> patched tree
 # -> kernel -> translation LKM -> bootable test ISO / .deb packages.
 #
 # Like the cjktty-patches repo, this project ships patches only. Download the
-# kernel yourself (kernel.org linux-6.18.71.tar.xz, SHA256 below) and unpack
-# it; nothing is downloaded for you.
+# kernel yourself (kernel.org linux-<version>.tar.xz, see SHA256s in the error
+# message below) and unpack it; nothing is downloaded for you.
+#
+# Supported kernel series (auto-detected from patches/series/):
+#   6.12.x, 6.18.x, 7.3.x
 #
 # Usage: ./build.sh [target]
 #   patch   apply the ozhtty patch set to the pristine tree
@@ -16,26 +19,71 @@
 #   test    matcher unit tests (no kernel tree needed)
 #   all     patch + config + kernel + lkm + iso   <- default
 #
+# The kernel tree is located from TREE=DIR, or KVER=X.Y.Z (expects
+# source/kernel/tree/linux-X.Y.Z), or auto-detected as the highest numbered
+# source/kernel/tree/linux-* tree present.
+#
 # Everything lands under source/kernel/tree/ (git-ignored):
-#   source/kernel/tree/linux-6.18.71/             patched, built kernel tree
-#   source/kernel/tree/ozhtty-6.18.71-ttytest.iso  test ISO
-#   source/kernel/tree/*.deb                      packages
+#   source/kernel/tree/linux-<ver>/              patched, built kernel tree
+#   source/kernel/tree/ozhtty-<ver>-ttytest.iso   test ISO
+#   source/kernel/tree/*.deb                     packages
 #
 # Optional environment:
 #   JOBS=N        parallel jobs (default: nproc)
-#   TREE=DIR      kernel tree location (default: source/kernel/tree/linux-6.18.71)
+#   TREE=DIR      kernel tree location
+#   KVER=X.Y.Z    kernel version (default: detected from TREE)
 #   OUT=DIR       output directory   (default: source/kernel/tree)
 set -eu
 
-KVER=6.18.71
-# Verify your download:  sha256sum linux-6.18.71.tar.xz
-KSHA=d11c81147c62c5e79497a5b21c53e157cc76ffca768b677f52d8433664896536
-
 ROOT=$(cd "$(dirname "$0")" && pwd)
-TREE=${TREE:-$ROOT/source/kernel/tree/linux-$KVER}
 OUT=${OUT:-$ROOT/source/kernel/tree}
 JOBS=${JOBS:-$(nproc)}
 TARGET=${1:-all}
+
+if [ -n "${TREE:-}" ]; then
+	:
+elif [ -n "${KVER:-}" ]; then
+	TREE="$ROOT/source/kernel/tree/linux-$KVER"
+else
+	TREE=""
+	for d in "$ROOT"/source/kernel/tree/linux-*/; do
+		[ -f "${d}Makefile" ] && TREE="$d"
+	done
+	if [ -n "$TREE" ]; then
+		# pick the highest version (sort -V) among present trees
+		TREE="$ROOT/source/kernel/tree/$(for d in "$ROOT"/source/kernel/tree/linux-*/; do
+			[ -f "${d}Makefile" ] && basename "${d%/}"
+		done | sort -V | tail -1)"
+	fi
+fi
+
+if [ -z "${TREE:-}" ] || [ ! -f "$TREE/Makefile" ]; then
+	cat >&2 <<EOT
+ERROR: no pristine kernel source tree found
+       Get the kernel yourself, e.g.:
+         wget https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-<version>.tar.xz
+         echo "<sha256>  linux-<version>.tar.xz" | sha256sum -c
+         tar xf linux-<version>.tar.xz -C $OUT/
+       or point TREE= at an existing tree / KVER=<version> at the tree name.
+       Known SHA256 (supported series: 6.12.x, 6.18.x, 7.3.x):
+         6.18.71   d11c81147c62c5e79497a5b21c53e157cc76ffca768b677f52d8433664896536
+         6.12.122  3fea74c2b35232d805ab085dfae85cb606a99f42153ea42a2794fb29c60f8a4f
+         7.3.11    8113b22d40f3b971283e134e5c666b3ad7f3874d9c1e9bbc0356ca3ff6cfc65e
+EOT
+	exit 1
+fi
+TREE=$(cd "$TREE" && pwd)
+
+KVER_DETECTED=$(sed -n 's/^VERSION = //p' "$TREE/Makefile" | head -1).$(sed -n 's/^PATCHLEVEL = //p' "$TREE/Makefile" | head -1).$(sed -n 's/^SUBLEVEL = //p' "$TREE/Makefile" | head -1)
+if [ -z "${KVER_DETECTED//./}" ] || [ "$KVER_DETECTED" = ".." ]; then
+	echo "ERROR: cannot detect kernel version from $TREE/Makefile" >&2
+	exit 1
+fi
+if [ -n "${KVER:-}" ] && [ "$KVER" != "$KVER_DETECTED" ]; then
+	echo "ERROR: KVER=$KVER does not match tree version $KVER_DETECTED ($TREE)" >&2
+	exit 1
+fi
+KVER=$KVER_DETECTED
 
 STAMP="$TREE/.ozhtty-"
 step() { echo; echo "==== ozhtty build: $* ===="; }
@@ -44,18 +92,6 @@ need() { for c in "$@"; do command -v "$c" >/dev/null 2>&1 || { echo "ERROR: mis
 patch_tree() {
 	step "apply ozhtty patch set"
 	need patch
-	if [ ! -f "$TREE/Makefile" ] || [ "$(sed -n 's/^VERSION = //p' "$TREE/Makefile")" != 6 ] \
-	   || [ "$(sed -n 's/^SUBLEVEL = //p' "$TREE/Makefile")" != 71 ]; then
-		cat >&2 <<EOT
-ERROR: no pristine linux-$KVER tree at $TREE
-       Get the kernel yourself, e.g.:
-         wget https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-$KVER.tar.xz
-         echo "$KSHA  linux-$KVER.tar.xz" | sha256sum -c
-         tar xf linux-$KVER.tar.xz -C $OUT/
-       or point TREE= at an existing tree.
-EOT
-		exit 1
-	fi
 	if [ -f "$TREE/kernel/printk/ozhtty-i18n-table.inc" ]; then
 		echo "tree already patched: $TREE"; return
 	fi
@@ -97,7 +133,7 @@ kernel() {
 lkm() {
 	step "compile ozhtty_i18n.ko"
 	kernel
-	make -C "$ROOT/source/i18n/src"
+	make -C "$ROOT/source/i18n/src" KDIR="$TREE"
 }
 
 iso() {
@@ -125,7 +161,7 @@ case "$TARGET" in
 	deb)    deb ;;
 	test)   table ;;
 	all)    iso ;;
-	*) sed -n '2,21p' "$0"; exit 1 ;;
+	*) sed -n '2,35p' "$0"; exit 1 ;;
 esac
 
 step "done ($TARGET)"

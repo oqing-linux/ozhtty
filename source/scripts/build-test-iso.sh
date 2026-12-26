@@ -77,6 +77,7 @@ echo "    echo 0 > /proc/sys/kernel/ozhtty_lang 切英文"
 echo "    echo 1 > /proc/sys/kernel/ozhtty_lang 切中文"
 echo "    insmod /ozhtty_i18n.ko               LKM 接管翻译"
 echo "    rmmod ozhtty_i18n                    回退内置表"
+echo "    zh [条数]                            随机注入一批内核消息（内核翻译成中文）"
 echo "    uname -a                             内核版本"
 echo "    cat /proc/cmdline                    启动参数"
 echo "    lsmod                                已加载模块"
@@ -114,6 +115,46 @@ fi
 exec setsid cttyhack sh
 EOF
 chmod 755 "$WORK/initramfs/init"
+
+# ---------- zh: random sample messages for the test shell ----------
+# Derived from the translation catalogue at build time: every msgid with its
+# placeholders replaced by a dummy value (same parser as the table generator),
+# so each sample matches its own entry.  `zh [count]` feeds random lines back
+# to /dev/kmsg and the kernel translates them on the console path.
+I18N=$TREE/../../../i18n
+PO=$I18N/po/ozhtty-zh_CN.po
+if [ -f "$PO" ]; then
+	command -v python3 >/dev/null 2>&1 \
+	  || { echo "ERROR: python3 is needed to generate the zh samples" >&2; exit 1; }
+	python3 "$I18N/tools/gen-samples.py" "$PO" "$WORK/initramfs/zh-msgs.txt"
+	cat > "$WORK/initramfs/bin/zh" <<'EOF'
+#!/bin/sh
+# zh [条数] —— 随机注入若干条翻译表里的内核消息样例（/zh-msgs.txt）。
+# 样例经 /dev/kmsg 进入内核，由内核按正常控制台路径输出、KIF 翻译成中文，
+# 与启动日志同一条路、同样的样子（带内核时间戳）。
+# 用法: zh          随机 20~100 条
+#       zh 500     指定 500 条（上限 2000）
+F=/zh-msgs.txt
+[ -r "$F" ] || { echo "zh: 缺少 $F"; exit 1; }
+total=$(wc -l < "$F")
+case "${1:-}" in
+	''|*[!0-9]*) n=$((20 + RANDOM % 81)) ;;
+	*) n=$1 ;;
+esac
+[ "$n" -gt 2000 ] && n=2000
+echo "zh: 注入 $n 条内核消息样例（翻译表共 $total 条；语言开关为 0 时显示英文）"
+awk -v n="$n" -v seed=$((RANDOM * 32768 + RANDOM)) '
+	BEGIN { srand(seed) }
+	{ a[NR] = $0 }
+	END { for (i = 0; i < n; i++) print a[int(rand() * NR) + 1] }
+' "$F" | while IFS= read -r msg; do
+	printf '%b\n' "$msg" > /dev/kmsg
+done
+EOF
+	chmod 755 "$WORK/initramfs/bin/zh"
+else
+	echo "note: $PO not found, the zh command is left out"
+fi
 
 # optional: translation LKM (source/i18n/src relative to source/kernel/tree/<kver>)
 LKM=$TREE/../../../i18n/src/ozhtty_i18n.ko
