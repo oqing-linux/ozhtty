@@ -36,6 +36,10 @@ original English text.
 > Kernel-level code can destabilise a system, prevent it from booting, or cause data
 > loss. This project is for learning and research only — **do not use it in
 > production**. By using it you acknowledge these risks and accept them yourself.
+>
+> This project contains a large amount of AI-generated code and has not undergone complete
+> manual verification. Read [DISCLAIMER.md](DISCLAIMER.md) — the AI risk disclaimer, in
+> Chinese and English — for the full risk list and disclaimer terms before use.
 
 ## Architecture: three decoupled layers
 
@@ -244,3 +248,6 @@ sudo dpkg -i linux-image-6.18.71-ozhtty_*.deb   # own version name, does not rep
 - Kernel patches follow the kernel: **GPL-2.0**
 - The 32x32 font data carries a GPL-2.0 header; the 16x16 font is based on GNU Unifont
   (GPL-2.0+ / SIL OFL 1.1 dual licence)
+- AI risk disclaimer (separate from the licence; it does not change the rights and
+  obligations the licence grants): [DISCLAIMER.md](DISCLAIMER.md), Chinese and English,
+  the document itself released under CC0-1.0
