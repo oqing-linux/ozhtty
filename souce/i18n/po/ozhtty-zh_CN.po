@@ -1140,12 +1140,12 @@ msgid "ata%d: SATA link down (SStatus %s SControl %s)\n"
 msgstr "ata%d: SATA 链路断开（SStatus %s SControl %s）\n"
 
 #. src: drivers/gpu/drm/i915/i915_gpu_error.c:2048
-msgid "i915 %s: GPU HANG: ecode %d:%x:%08x\n"
-msgstr "i915 %s: GPU 挂起: ecode %d:%x:%08x\n"
+msgid "%s GPU HANG: ecode %d:%x:%08x\n"
+msgstr "%s GPU 挂起: ecode %d:%x:%08x\n"
 
 #. src: drivers/gpu/drm/i915/i915_gpu_error.c:2055
-msgid "i915 %s: GPU HANG: ecode %d:%x:%08x, in %s [%d]\n"
-msgstr "i915 %s: GPU 挂起: ecode %d:%x:%08x, 于 %s [%d]\n"
+msgid "%s GPU HANG: ecode %d:%x:%08x, in %s [%d]\n"
+msgstr "%s GPU 挂起: ecode %d:%x:%08x, 于 %s [%d]\n"
 
 #. src: drivers/hid/i2c-hid/i2c-hid-core.c:443
 msgid "%s: failed to change power setting.\n"
@@ -1348,8 +1348,8 @@ msgid "%s: server %s not responding, still trying\n"
 msgstr "%s: 服务器 %s 仍无响应，继续尝试\n"
 
 #. src: block/blk-core.c
-msgid "Trying to write to read-only block-device %pg\n"
-msgstr "尝试写入只读块设备 %pg\n"
+msgid "Trying to write to read-only block-device %s\n"
+msgstr "尝试写入只读块设备 %s\n"
 
 #. src: drivers/ata/libata-eh.c
 msgid "ata%d: hard resetting link\n"
@@ -1370,4 +1370,189 @@ msgstr "PM: 找不到交换设备，请尝试 swapon -a\n"
 #. src: kernel/power/user.c
 msgid "PM: Cannot get swap writer\n"
 msgstr "PM: 无法获取交换区写入器\n"
+
+
+#. src: block/blk-mq.c:888 (blk_print_req_error)
+msgid "%s error, dev %s, sector %llu op 0x%x:(%s) flags 0x%x phys_seg %u prio class %u\n"
+msgstr "%s 错误，dev %s，扇区 %llu，op 0x%x:(%s)，flags 0x%x，phys_seg %u，prio class %u\n"
+
+#. src: drivers/gpu/drm/i915/gt/intel_reset.c:1245 (gt_err)
+msgid "%s*ERROR* GT%d: Failed to reset chip\n"
+msgstr "%s*ERROR* GT%d: 芯片重置失败\n"
+
+#. src: drivers/gpu/drm/i915/gt/intel_reset.c:1235 (gt_err)
+msgid "%s*ERROR* GT%d: GPU reset not supported\n"
+msgstr "%s*ERROR* GT%d: 不支持 GPU 重置\n"
+
+#. src: drivers/gpu/drm/i915/gt/intel_reset.c:1267 (gt_err)
+msgid "%s*ERROR* GT%d: Failed to initialise HW following reset (%d)\n"
+msgstr "%s*ERROR* GT%d: 重置后初始化硬件失败 (%d)\n"
+
+#. src: drivers/gpu/drm/i915/gt/intel_reset.c:1682 (gt_err)
+msgid "%s*ERROR* GT%d: %s timed out, cancelling all in-flight rendering.\n"
+msgstr "%s*ERROR* GT%d: %s 超时，正在取消所有进行中的渲染。\n"
+
+#. src: drivers/gpu/drm/i915/gt/intel_reset.c:594 (gt_err_ratelimited)
+msgid "%s*ERROR* GT%d: %s reset request timed out: {request: %08x, RESET_CTL: %08x}\n"
+msgstr "%s*ERROR* GT%d: %s 重置请求超时: {request: %08x, RESET_CTL: %08x}\n"
+
+#. src: drivers/gpu/drm/i915/gt/uc/intel_uc_fw.c:1139 (gt_probe_error)
+msgid "%s*ERROR* GT%d: Failed to load %s firmware %s %pe\n"
+msgstr "%s*ERROR* GT%d: 加载 %s 固件 %s 失败 %pe\n"
+
+#. src: drivers/gpu/drm/i915/display/intel_dmc.c:1224 (drm_err)
+msgid "%s*ERROR* Truncated DMC firmware, refusing.\n"
+msgstr "%s*ERROR* DMC 固件被截断，拒绝加载。\n"
+
+#. src: drivers/gpu/drm/i915/display/intel_fifo_underrun.c:381 (drm_err)
+msgid "%s*ERROR* CPU pipe %c FIFO underrun\n"
+msgstr "%s*ERROR* CPU 管道 %c FIFO 下溢\n"
+
+#. src: drivers/gpu/drm/i915/display/intel_fifo_underrun.c:161 (drm_err)
+msgid "%s*ERROR* fifo underrun on pipe %c\n"
+msgstr "%s*ERROR* 管道 %c FIFO 下溢\n"
+
+#. src: drivers/scsi/scsi_lib.c:1353
+msgid "%s: [%s] rejecting I/O to offline device\n"
+msgstr "%s: [%s] 拒绝对已离线设备的 I/O\n"
+
+#. src: drivers/scsi/scsi_lib.c:1362
+msgid "%s: [%s] rejecting I/O to dead device\n"
+msgstr "%s: [%s] 拒绝对已失效设备的 I/O\n"
+
+#. src: drivers/scsi/scsi_error.c:1881
+msgid "%s: [%s] Device offlined - not ready after error recovery\n"
+msgstr "%s: [%s] 设备已离线 - 错误恢复后仍未就绪\n"
+
+#. src: drivers/scsi/scsi_lib.c:799
+msgid "%s: [%s] timing out command, waited %lus\n"
+msgstr "%s: [%s] 命令超时，已等待 %lus\n"
+
+#. src: drivers/scsi/sd.c:2545
+msgid "sd %s: [%s] Unit Not Ready\n"
+msgstr "sd %s: [%s] 单元未就绪\n"
+
+#. src: drivers/scsi/sd.c:3023
+msgid "sd %s: [%s] Write Protect is %s\n"
+msgstr "sd %s: [%s] 写保护: %s\n"
+
+#. src: drivers/scsi/sd.c:2899
+msgid "sd %s: [%s] Unsupported sector size %d.\n"
+msgstr "sd %s: [%s] 不支持的扇区大小 %d。\n"
+
+#. src: drivers/scsi/sd.c:4260
+msgid "sd %s: [%s] OPAL unlock failed\n"
+msgstr "sd %s: [%s] OPAL 解锁失败\n"
+
+#. src: drivers/scsi/sd.c:2577
+msgid "sd %s: [%s] formatted with unsupported protection type %u. Disabling disk!\n"
+msgstr "sd %s: [%s] 格式化使用了不支持的保护类型 %u，禁用磁盘!\n"
+
+#. src: drivers/ata/libata-eh.c:3173
+msgid "ata%d: %s failed\n"
+msgstr "ata%d: %s 失败\n"
+
+#. src: drivers/ata/libata-eh.c:3173
+msgid "ata%d.%02d: %s failed\n"
+msgstr "ata%d.%02d: %s 失败\n"
+
+#. src: drivers/ata/libata-eh.c:3182
+msgid "ata%d: reset failed (errno=%d), retrying in %u secs\n"
+msgstr "ata%d: 重置失败 (errno=%d)，%u 秒后重试\n"
+
+#. src: drivers/ata/libata-eh.c:3182
+msgid "ata%d.%02d: reset failed (errno=%d), retrying in %u secs\n"
+msgstr "ata%d.%02d: 重置失败 (errno=%d)，%u 秒后重试\n"
+
+#. src: drivers/ata/libata-core.c:3771
+msgid "ata%d: link is slow to respond, please be patient (ready=%d)\n"
+msgstr "ata%d: 链路响应缓慢，请耐心等待 (ready=%d)\n"
+
+#. src: drivers/ata/libata-core.c:3771
+msgid "ata%d.%02d: link is slow to respond, please be patient (ready=%d)\n"
+msgstr "ata%d.%02d: 链路响应缓慢，请耐心等待 (ready=%d)\n"
+
+#. src: drivers/ata/libata-eh.c:2929
+msgid "ata%d: prereset failed (errno=%d)\n"
+msgstr "ata%d: 复位前检查失败 (errno=%d)\n"
+
+#. src: drivers/ata/libata-eh.c:2929
+msgid "ata%d.%02d: prereset failed (errno=%d)\n"
+msgstr "ata%d.%02d: 复位前检查失败 (errno=%d)\n"
+
+#. src: drivers/ata/libata-eh.c:3016
+msgid "ata%d: follow-up softreset required but no softreset available\n"
+msgstr "ata%d: 需要跟进软重置但没有可用的软重置\n"
+
+#. src: drivers/ata/libata-eh.c:3016
+msgid "ata%d.%02d: follow-up softreset required but no softreset available\n"
+msgstr "ata%d.%02d: 需要跟进软重置但没有可用的软重置\n"
+
+#. src: drivers/ata/libata-eh.c:1908
+msgid "ata%d.%02d: NCQ disabled due to excessive errors\n"
+msgstr "ata%d.%02d: 错误过多，NCQ 已禁用\n"
+
+#. src: drivers/ata/libata-eh.c:3527
+msgid "ata%d.%02d: UNIT ATTENTION persists after %d tries\n"
+msgstr "ata%d.%02d: UNIT ATTENTION 重试 %d 次仍未消除\n"
+
+#. src: drivers/md/raid1.c:1339
+msgid "md/raid1:%s: %s: unrecoverable I/O read error for block %llu\n"
+msgstr "md/raid1:%s: %s: 块 %llu 发生不可恢复的读 I/O 错误\n"
+
+#. src: drivers/md/raid1.c:1751 (跨行模板试点)
+msgid "md/raid1:%s: Disk failure on %s, disabling device.\n%smd/raid1:%s: Operation continuing on %d devices.\n"
+msgstr "md/raid1:%s: 磁盘 %s 发生故障，禁用该设备。\n%smd/raid1:%s: 继续在 %d 个设备上运行。\n"
+
+#. src: drivers/md/raid5.c:2816
+msgid "md/raid:%s: read error not correctable (sector %llu on %s).\n"
+msgstr "md/raid:%s: 读错误无法纠正 (扇区 %llu，位于 %s)。\n"
+
+#. src: drivers/md/raid5.c:2824
+msgid "md/raid:%s: read error NOT corrected!! (sector %llu on %s).\n"
+msgstr "md/raid:%s: 读错误未能纠正!! (扇区 %llu，位于 %s)。\n"
+
+#. src: drivers/md/raid5.c:2835
+msgid "md/raid:%s: Too many read errors, failing device %s.\n"
+msgstr "md/raid:%s: 读错误过多，判定设备 %s 故障。\n"
+
+#. src: drivers/md/md.c:3922
+msgid "md: fatal superblock inconsistency in %s -- removing from array\n"
+msgstr "md: %s 超级块严重不一致——正将其移出阵列\n"
+
+#. src: drivers/md/md.c:3948
+msgid "md: kicking non-fresh %s from array!\n"
+msgstr "md: 将非新鲜设备 %s 踢出阵列!\n"
+
+#. src: drivers/md/raid5.c:8159
+msgid "md/raid:%s: failed to run raid set.\n"
+msgstr "md/raid:%s: RAID 集启动失败。\n"
+
+#. src: drivers/net/ethernet/intel/e1000e/netdev.c:5983
+msgid "e1000e %s: Reset adapter unexpectedly\n"
+msgstr "e1000e %s: 网卡意外重置\n"
+
+#. src: drivers/net/ethernet/intel/e1000e/netdev.c:4138
+msgid "e1000e %s: Hardware Error\n"
+msgstr "e1000e %s: 硬件错误\n"
+
+#. src: drivers/net/ethernet/intel/e1000e/netdev.c:2182
+msgid "e1000e %s: Unable to allocate interrupt, Error: %d\n"
+msgstr "e1000e %s: 无法分配中断，错误: %d\n"
+
+#. src: drivers/net/ethernet/realtek/r8169_main.c:4525
+msgid "r8169 %s: PCI error (cmd = 0x%04x, status_errs = 0x%04x)\n"
+msgstr "r8169 %s: PCI 错误 (cmd = 0x%04x, status_errs = 0x%04x)\n"
+
+#. src: drivers/net/ethernet/realtek/r8169_main.c:4716
+msgid "r8169 %s: Can't reset secondary PCI bus, detach NIC\n"
+msgstr "r8169 %s: 无法重置 PCI 次总线，分离网卡\n"
+
+#. src: drivers/net/ethernet/realtek/r8169_main.c:3997
+msgid "r8169 %s: Failed to map RX DMA!\n"
+msgstr "r8169 %s: RX DMA 映射失败!\n"
+
+#. src: drivers/net/ethernet/realtek/r8169_main.c:4163
+msgid "r8169 %s: Failed to map TX data!\n"
+msgstr "r8169 %s: TX 数据映射失败!\n"
 

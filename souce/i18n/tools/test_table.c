@@ -154,6 +154,20 @@ int main(void)
 	    "XFS (sdb2): Filesystem has been shut down due to log error (0x5).\n",
 	    "XFS (sdb2): 文件系统因日志错误已停用 (0x5)。\n");
 
+	/* --- batch 4: block/i915/SCSI/md --- */
+	chk("blk-io-error",
+	    "I/O error, dev sda, sector 2048 op 0x1:(READ) flags 0x80700 phys_seg 1 prio class 0\n",
+	    "I/O 错误，dev sda，扇区 2048，op 0x1:(READ)，flags 0x80700，phys_seg 1，prio class 0\n");
+	chk("sd-unit-not-ready",
+	    "sd 2:0:0:0: [sda] Unit Not Ready\n",
+	    "sd 2:0:0:0: [sda] 单元未就绪\n");
+	chk("i915-gt-reset",
+	    "[drm:intel_gt_reset] *ERROR* GT0: Failed to reset chip\n",
+	    "[drm:intel_gt_reset] *ERROR* GT0: 芯片重置失败\n");
+	chk("md-raid1-two-line",
+	    "[ 2.736013] md/raid1:md126: Disk failure on sdb, disabling device.\n[ 2.736013] md/raid1:md126: Operation continuing on 1 devices.\n",
+	    "[ 2.736013] md/raid1:md126: 磁盘 sdb 发生故障，禁用该设备。\n[ 2.736013] md/raid1:md126: 继续在 1 个设备上运行。\n");
+
 	/* --- capacity guard: must fall back instead of overflowing --- */
 	chk_cap("cap-tiny", "Command line: x\n", 8);
 	chk_cap("cap-exact-fit", "SCSI subsystem initialized\n", 4);

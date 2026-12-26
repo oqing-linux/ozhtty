@@ -74,6 +74,18 @@ if [ -f /ozhtty_i18n.ko ]; then
 	echo 'nfs-3: server 192.168.1.10 not responding, timed out' > /dev/kmsg
 	echo 'i915 0000:00:02.0: GPU HANG: ecode 9:1:00000000' > /dev/kmsg
 	echo 'EXT4-fs (sda2): Remounting filesystem read-only' > /dev/kmsg
+	# batch 4 additions (regression baseline grows every batch)
+	echo 'I/O error, dev sda, sector 2048 op 0x1:(READ) flags 0x80700 phys_seg 1 prio class 0' > /dev/kmsg
+	echo '[drm:intel_gt_reset] *ERROR* GT0: Failed to reset chip' > /dev/kmsg
+	echo 'sd 2:0:0:0: [sda] Unit Not Ready' > /dev/kmsg
+	echo 'ata1: hardreset failed' > /dev/kmsg
+	echo 'ata1.00: reset failed (errno=-5), retrying in 5 secs' > /dev/kmsg
+	echo 'md/raid1:md126: Disk failure on sdb, disabling device.
+md/raid1:md126: Operation continuing on 1 devices.' > /dev/kmsg
+	echo 'e1000e 0000:00:1f.6 eth0: Reset adapter unexpectedly' > /dev/kmsg
+	echo 'r8169 0000:03:00.0 eth1: PCI error (cmd = 0x0003, status_errs = 0x0001)' > /dev/kmsg
+	# glyph-fallback observation: rare CJK beyond the bitmap font range
+	echo '字形兜底观察: 龘𪚥𰻝𰻞 ✗→←『』・全角'
 fi
 exec setsid cttyhack sh
 EOF

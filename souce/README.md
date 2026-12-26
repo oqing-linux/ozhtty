@@ -93,7 +93,7 @@ souce/scripts/apply-kernel-patches.sh souce/kernel/tree/linux-6.18.71
 KIF config → KIF builtin → console-printk UTF-8」顺序应用，全部 `--fuzz=0 --batch --forward`，
 最后把生成的 `i18n/src/ozhtty_i18n_table.inc` 复制到 `kernel/printk/ozhtty-i18n-table.inc`。
 
-## 翻译表（阶段二进行中 · 340 条）
+## 翻译表（阶段二进行中 · 386 条）
 
 - 术语表：`docs/terminology.md`（术语表先行，文档第 12 章）
 - 翻译目录：`i18n/po/ozhtty-zh_CN.po` —— 100 条，msgid 为内核原始格式模板（含 `%lu` 等），
@@ -225,17 +225,19 @@ cd i18n/src && make KBUILD_MODPOST_WARN=1   # 内核未完整构建时加 KBUILD
 
 ## 阶段二进展（2026-12-25）
 
-- 翻译表：340 条（批次一 +156 条：启动日志剩余模板、挂载/文件系统、USB、报错路径；
+- 翻译表：386 条（批次一 +156 条：启动日志剩余模板、挂载/文件系统、USB、报错路径；
   批次二 +28 条：USB 存储/SCSI 磁盘、网卡链路状态、挂起/关机/OOM、init 执行失败、模块加载等运行时消息；
   批次三错误专项 +58 条：触摸板 i2c-hid、NVMe 超时/重置、USB 枚举失败、ext4/XFS/FAT 严重错误、
-  NFS 无响应、GPU HANG、i8042、电源挂起失败等 A 级告警；另 29 处全角冒号统一为半角）；
+  NFS 无响应、GPU HANG、i8042、电源挂起失败等 A 级告警；另 29 处全角冒号统一为半角；
+  批次四错误专项二 +46 条：块层 I/O 错误行、i915 GPU 重置/固件/FIFO 下溢、SCSI sd 运行时错误、
+  ATA 链路重置、md/raid 阵列故障、e1000e/r8169 网卡故障）；
   翻译范围按文档 12.1「状态感知优先」分级执行：A 必翻 / B 里程碑 / C 保持英文
 - 强制英文（文档 5.2）：panic、Oops（`oops_in_progress`）、硬中断/软中断/NMI
   （`in_interrupt()`）、`CONFIG_FONT_CJK*` 缺失、串口/netconsole/extended console、
   nbcon atomic 路径
 - 多级乱码回退（文档 5.1）：终端能力检测（CJK 字体编译期判定）+ 翻译输出 UTF-8
-  合法性校验（`ozhtty_utf8_valid`，非法即回退英文）；字形缺失兜底依赖 CJKTTY
-  `conv_uni_to_pc` 映射，尚待补充验证
+  合法性校验（`ozhtty_utf8_valid`，非法即回退英文）；字形缺失兜底实测（ISO 注入
+  生僻字观察行）：BMP 内字形正常渲染，扩展区字显示占位块，属预期兜底
 - 运行时切换与 LKM 回退：见上文 qemu initramfs 验证
 
 ## 待办
@@ -256,9 +258,12 @@ cd i18n/src && make KBUILD_MODPOST_WARN=1   # 内核未完整构建时加 KBUILD
 - [x] 阶段二批次三（错误专项，2026-12-26）：+58 条 A 级告警（触摸板 i2c-hid、NVMe 超时/重置、
       USB 枚举失败、ext4/XFS/FAT 严重错误、NFS 无响应、GPU HANG、i8042、电源挂起失败），
       282 → 340 条；29 处全角冒号统一半角；「翻译价值分级」策略入术语表 + 技术文档 12.1
-- [ ] 阶段二批次四：按 A 级关键词继续扩补（i915 细分、SCSI、md/raid、更多文件系统错误）；
-      完成口径 = 关键消息覆盖（坏了的事和关键状态全中文），不设固定条数目标
-- [ ] 阶段二：字形缺失兜底验证
+- [x] 阶段二批次四（错误专项二，2026-12-26）：+46 条（块层 I/O 错误行、i915 GPU 重置/固件/
+      FIFO 下沉、SCSI sd 运行时错误、ATA 链路重置、md/raid 阵列故障、e1000e/r8169 网卡故障），
+      340 → 386 条（295 桶 + 61 通用表）；修复 3 处格式漂移（Buffer I/O %pg、GPU HANG 前缀、
+      md/raid1 跨行记录每行带时间戳——模板用 %s 透传）；单测 42/42；ISO 注入回归清单
+      qemu 实测全中文上屏；启动日志命中率重测 81%（365 行命中 298，剩余为 C 级过程细节）
+- [ ] 阶段二批次五：按实机测试发现补漏（不设固定条数；「关键消息覆盖」完成口径）
 - [ ] 阶段二：systemd / locale 全链路中文显示验证
-- [ ] 阶段二：物理机兼容性测试
+- [ ] 阶段二：物理机兼容性测试（deb 路线，Plasma 桌面触摸板终局验证）
 - [ ] 7.3 源码树与补丁（预留）
