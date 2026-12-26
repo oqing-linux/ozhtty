@@ -38,7 +38,26 @@ ln -sf busybox "$WORK/initramfs/bin/sh"
 cat > "$WORK/initramfs/init" <<EOF
 #!/bin/sh
 /bin/busybox --install -s /bin
-mkdir -p /proc /sys /dev/pts /tmp /etc
+# PID 1 is this shell (no real init), so plain reboot/poweroff would only
+# signal init and do nothing; wrap them to force the direct syscalls.
+for a in reboot poweroff halt; do
+	rm -f /bin/\$a
+	printf '#!/bin/sh\nexec /bin/busybox %s -f "\$@"\n' "\$a" > /bin/\$a
+	chmod 755 /bin/\$a
+done
+# busybox ash (standalone build) resolves applet names before PATH, so a bare
+# "reboot" would run the built-in applet (non-forced, a no-op here) and skip
+# the /bin wrappers. Shell functions outrank applets, so define them for
+# interactive shells (ENV is read by non-login interactive ash).
+mkdir -p /etc
+cat > /etc/ozhtty.sh <<'InnerEOF'
+reboot()   { /bin/busybox reboot -f "$@"; }
+poweroff() { /bin/busybox poweroff -f "$@"; }
+halt()     { /bin/busybox halt -f "$@"; }
+InnerEOF
+export ENV=/etc/ozhtty.sh
+echo '. /etc/ozhtty.sh' >> /etc/profile
+mkdir -p /proc /sys /dev/pts /tmp
 mount -t proc none /proc
 mount -t sysfs none /sys
 mount -t devtmpfs none /dev 2>/dev/null
@@ -61,8 +80,7 @@ echo "    rmmod ozhtty_i18n                    回退内置表"
 echo "    uname -a                             内核版本"
 echo "    cat /proc/cmdline                    启动参数"
 echo "    lsmod                                已加载模块"
-echo "    reboot -f                            重启"
-echo "    poweroff -f                          关机"
+echo "    reboot | poweroff | halt             重启 / 关机 / 挂起"
 echo "=========================================================="
 echo
 # Translation-verification: load the LKM (fresh table) and inject sample
