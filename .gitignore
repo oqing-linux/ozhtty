@@ -8,7 +8,7 @@
 .zcode/
 
 # 内核源码树（解包后的完整树，不入库）
-souce/kernel/tree/
+source/kernel/tree/
 
 # 构建产物与补丁工作残留
 build/

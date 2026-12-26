@@ -73,7 +73,7 @@ build.sh                   一键构建（补丁 → 内核 → 翻译模块 →
 ozhtty/                    项目文档
 ├── ozhtty中文TTY汉化技术文档_V1.2.md   技术规格书
 └── guifan.md              开发规范
-souce/                     源码根（详见 souce/README.md）
+source/                     源码根（详见 source/README.md）
 ├── kernel/patches/        内核补丁：cjktty 显示层 + KIF 翻译框架（6.18）
 ├── kernel/configs/        内核 config 片段
 ├── i18n/                  翻译模块（LKM）、PO 翻译表、生成器与单元测试
@@ -97,13 +97,13 @@ sudo apt install build-essential bc libncurses-dev libelf-dev libssl-dev \
 # 1. 自行下载 kernel.org 原版 6.18.71 并校验、解包
 wget https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.71.tar.xz
 echo "d11c81147c62c5e79497a5b21c53e157cc76ffca768b677f52d8433664896536  linux-6.18.71.tar.xz" | sha256sum -c
-tar xf linux-6.18.71.tar.xz -C souce/kernel/tree/
+tar xf linux-6.18.71.tar.xz -C source/kernel/tree/
 
 # 2. 一条命令：打补丁 → 配置 → 编译内核 → 翻译模块 → 测试 ISO
 ./build.sh
 ```
 
-产物 `souce/kernel/tree/ozhtty-6.18.71-ttytest.iso`：拷进 Ventoy U 盘即可在实体机
+产物 `source/kernel/tree/ozhtty-6.18.71-ttytest.iso`：拷进 Ventoy U 盘即可在实体机
 启动，不动硬盘，进入带中文内核日志的 busybox 测试 shell。
 
 其他目标：
@@ -113,7 +113,7 @@ tar xf linux-6.18.71.tar.xz -C souce/kernel/tree/
 | `./build.sh test` | 翻译匹配器单元测试（不需要内核源码） |
 | `./build.sh deb` | `linux-image/headers/libc-dev` 三个 deb（独立版本名 `-ozhtty`） |
 | `./build.sh kernel` | 只编译内核 |
-| `souce/scripts/qemu-iso-test.sh [bios\|uefi]` | 无头启动 ISO 做冒烟验证（需 qemu + socat） |
+| `source/scripts/qemu-iso-test.sh [bios\|uefi]` | 无头启动 ISO 做冒烟验证（需 qemu + socat） |
 
 `./build.sh` 不会替你下载任何东西：源码树不在默认位置时直接报错并提示上面的步骤。
 选项：`JOBS=N` 并行度、`TREE=DIR` 源码树位置、`OUT=DIR` 产物目录。
@@ -125,14 +125,14 @@ tar xf linux-6.18.71.tar.xz -C souce/kernel/tree/
 ./build.sh patch    # 1. 应用全套补丁
 ./build.sh config   # 2. defconfig + config 片段
 
-# 3. 翻译表工作流（改 souce/i18n/po/ozhtty-zh_CN.po 后）
-make -C souce/i18n/src table   # 占位符校验 + 重新生成内置表
-make -C souce/i18n/src test    # 匹配器单元测试
+# 3. 翻译表工作流（改 source/i18n/po/ozhtty-zh_CN.po 后）
+make -C source/i18n/src table   # 占位符校验 + 重新生成内置表
+make -C source/i18n/src test    # 匹配器单元测试
 
 # 4. qemu 验证：console=tty0 看中文屏幕，console=ttyS0 对照英文日志
 ```
 
-构建环境依赖与实体机 deb 打包等细节见 [souce/README.md](souce/README.md)。
+构建环境依赖与实体机 deb 打包等细节见 [source/README.md](source/README.md)。
 
 ## 实体机安装（测试版）
 

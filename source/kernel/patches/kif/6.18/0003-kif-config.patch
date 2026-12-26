@@ -27,7 +27,7 @@
 +	  still be loaded later to override the built-in table.
 +
 +	  The generated ozhtty-i18n-table.inc file must be present in
-+	  kernel/printk/ (souce/scripts/apply-kernel-patches.sh copies it).
++	  kernel/printk/ (source/scripts/apply-kernel-patches.sh copies it).
 +
 +	  If unsure, say Y.
 +

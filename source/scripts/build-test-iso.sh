@@ -115,7 +115,7 @@ exec setsid cttyhack sh
 EOF
 chmod 755 "$WORK/initramfs/init"
 
-# optional: translation LKM (souce/i18n/src relative to souce/kernel/tree/<kver>)
+# optional: translation LKM (source/i18n/src relative to source/kernel/tree/<kver>)
 LKM=$TREE/../../../i18n/src/ozhtty_i18n.ko
 if [ -f "$LKM" ]; then
     cp "$LKM" "$WORK/initramfs/ozhtty_i18n.ko"

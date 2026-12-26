@@ -13,8 +13,8 @@
  * generated table is compiled into the kernel as the built-in table when
  * CONFIG_OZHTTY_KIF_BUILTIN is enabled; this module then overrides it.
  *
- * Table source: souce/i18n/po/ozhtty-zh_CN.po
- * Regenerate:   make -C souce/i18n/src table
+ * Table source: source/i18n/po/ozhtty-zh_CN.po
+ * Regenerate:   make -C source/i18n/src table
  */
 #include <linux/init.h>
 #include <linux/module.h>

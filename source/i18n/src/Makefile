@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0
 # Build out-of-tree against the anchored kernel tree:
-#   make -C souce/kernel/tree/linux-6.18.71 M=$(pwd) modules
+#   make -C source/kernel/tree/linux-6.18.71 M=$(pwd) modules
 obj-m += ozhtty_i18n.o
 
 KDIR ?= ../../kernel/tree/linux-6.18.71

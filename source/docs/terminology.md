@@ -1,7 +1,7 @@
 # ozhtty 内核日志术语表（zh_CN）
 
 版本：0.2（2026-12-26）
-适用：`souce/i18n/po/ozhtty-zh_CN.po` 所有 msgid/msgstr 的审校依据
+适用：`source/i18n/po/ozhtty-zh_CN.po` 所有 msgid/msgstr 的审校依据
 规则来源：ozhtty 技术文档 V1.2 第 12 章「翻译审校与社区协作」、12.1「翻译价值分级与选条策略」
 
 ## 1. 总则

@@ -14,7 +14,7 @@
 # `make bindeb-pkg` / `make deb-pkg` has been run once to generate the
 # debian/ metadata (or run `make debian` alone, which only regenerates it).
 #
-# Usage: souce/scripts/package-deb.sh <kernel-tree-dir>
+# Usage: source/scripts/package-deb.sh <kernel-tree-dir>
 set -eu
 
 TREE=${1:?usage: $0 <kernel-tree-dir>}

@@ -1,4 +1,4 @@
-# souce —— ozhtty 源码根
+# source —— ozhtty 源码根
 
 ## 快速开始
 
@@ -98,7 +98,7 @@ tar xf linux-6.18.71.tar.xz -C kernel/tree/
 
 ```bash
 # 需从干净的 kernel.org 6.18.71 树开始
-souce/scripts/apply-kernel-patches.sh souce/kernel/tree/linux-6.18.71
+source/scripts/apply-kernel-patches.sh source/kernel/tree/linux-6.18.71
 ```
 
 脚本按「字体 16x16 → cjktty 代码 → 字体 32x32 → bidi 注释修复 → KIF hook →
@@ -121,8 +121,8 @@ KIF config → KIF builtin → console-printk UTF-8」顺序应用，全部 `--f
   容量保护，含 7 项 UTF-8 用例；构建闸门另校验指针扩展（%p 后跟字母）与重复 msgid）
 
 ```bash
-make -C souce/i18n/src table   # 校验 PO + 重新生成 ozhtty_i18n_table.inc
-make -C souce/i18n/src test    # 用户态匹配器单元测试
+make -C source/i18n/src table   # 校验 PO + 重新生成 ozhtty_i18n_table.inc
+make -C source/i18n/src test    # 用户态匹配器单元测试
 ```
 
 ## qemu 运行时验证（2026-12-25，文档阶段一第 4 步）
@@ -162,14 +162,14 @@ qemu 锚定 config 缺少真机必备驱动，`kernel/configs/ozhtty.config` 已
 - `DRM_AMDGPU` / `DRM_NOUVEAU` =m（AMD/NVIDIA 显卡，走发行版 initramfs）
 - Intel i915 已是 defconfig `=y`
 
-打包（宿主无 debhelper 时的可行路径，见 `souce/scripts/package-deb.sh`）：
+打包（宿主无 debhelper 时的可行路径，见 `source/scripts/package-deb.sh`）：
 
 ```bash
-make -C souce/kernel/tree/linux-6.18.71 -j6 bindeb-pkg LOCALVERSION=-ozhtty DPKG_FLAGS=-d \
-	|| { make -C souce/kernel/tree/linux-6.18.71 debian LOCALVERSION=-ozhtty && \
-	     souce/scripts/package-deb.sh souce/kernel/tree/linux-6.18.71; }
+make -C source/kernel/tree/linux-6.18.71 -j6 bindeb-pkg LOCALVERSION=-ozhtty DPKG_FLAGS=-d \
+	|| { make -C source/kernel/tree/linux-6.18.71 debian LOCALVERSION=-ozhtty && \
+	     source/scripts/package-deb.sh source/kernel/tree/linux-6.18.71; }
 # bindeb-pkg 需要 debhelper（dh_*），缺失时退化为 debian/ 元数据生成 + 手工打包
-# 产物在 souce/kernel/tree/*.deb（内核名 linux-image-6.18.71-ozhtty）
+# 产物在 source/kernel/tree/*.deb（内核名 linux-image-6.18.71-ozhtty）
 ```
 
 首次打包实测：`bindeb-pkg` 因缺 debhelper 产出空包，改用
@@ -179,7 +179,7 @@ qemu 冒烟测试通过（屏幕中文、串口英文）。
 安装与启动（用户自行执行，保留原内核作为回退）：
 
 ```bash
-sudo dpkg -i souce/kernel/tree/linux-image-6.18.71-ozhtty*.deb
+sudo dpkg -i source/kernel/tree/linux-image-6.18.71-ozhtty*.deb
 # initramfs 由发行版钩子自动生成；开机在 GRUB 选 "6.18.71-ozhtty"，
 # 编辑启动项在 linux 行末尾追加： ozhtty.lang=zh_CN
 ```
@@ -191,12 +191,12 @@ sudo dpkg -i souce/kernel/tree/linux-image-6.18.71-ozhtty*.deb
 
 ## 实体机 TTY 测试 ISO（Ventoy 引导，2026-12-26）
 
-不动硬盘的实体机测试路径：`souce/scripts/build-test-iso.sh` 产出混合引导 ISO
+不动硬盘的实体机测试路径：`source/scripts/build-test-iso.sh` 产出混合引导 ISO
 （内核 + busybox 静态 initramfs，含 ozhtty_i18n.ko）：
 
 ```bash
-souce/scripts/build-test-iso.sh souce/kernel/tree/linux-6.18.71 \
-	souce/kernel/tree/ozhtty-6.18.71-ttytest.iso
+source/scripts/build-test-iso.sh source/kernel/tree/linux-6.18.71 \
+	source/kernel/tree/ozhtty-6.18.71-ttytest.iso
 ```
 
 - BIOS 引导：GRUB cdboot 核心从 ISO9660 加载（isohybrid 只认 isolinux 签名，
@@ -234,7 +234,7 @@ NF_TABLES（docker/iptables-nft）、ASUS_WMI/WIRELESS/INTEL_HID_EVENT。
 （`./build.sh config` 即可，完整内核未编完时加 `KBUILD_MODPOST_WARN=1`）：
 
 ```bash
-./build.sh lkm            # 或 make -C souce/i18n/src
+./build.sh lkm            # 或 make -C source/i18n/src
 ```
 
 ## 阶段二进展（2026-12-25）

@@ -4,7 +4,7 @@
 # qemu boot log of the patched kernel (2026-12-25).
 # Validation gate: python3 ../tools/check-placeholders.py ozhtty-zh_CN.po
 # Table generator:   python3 ../tools/gen-table.py ozhtty-zh_CN.po ../src/ozhtty_i18n_table.inc
-# Terminology:       souce/docs/terminology.md
+# Terminology:       source/docs/terminology.md
 msgid ""
 msgstr ""
 "Project-Id-Version: ozhtty-i18n 0.1\n"
@@ -1557,6 +1557,6 @@ msgid "r8169 %s: Failed to map TX data!\n"
 msgstr "r8169 %s: TX 数据映射失败!\n"
 
 
-#. src: souce/i18n/src/ozhtty_i18n.c:39
+#. src: source/i18n/src/ozhtty_i18n.c:39
 msgid "ozhtty-i18n: translation table registered (%u+%u entries)\n"
 msgstr "ozhtty-i18n: 翻译表已注册 (%u+%u 条)\n"

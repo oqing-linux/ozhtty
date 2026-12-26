@@ -2,7 +2,7 @@
 /*
  * Userspace unit test for the generated ozhtty matcher (ozhtty_i18n_table.inc).
  *
- * Build & run:  make -C souce/i18n/src test
+ * Build & run:  make -C source/i18n/src test
  */
 #include <stdbool.h>
 #include <stddef.h>

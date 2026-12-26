@@ -1,7 +1,7 @@
 #!/bin/sh
 # Apply the ozhtty kernel patch set to a pristine linux-6.18.71 tree.
 #
-# Usage: souce/scripts/apply-kernel-patches.sh <kernel-tree-dir>
+# Usage: source/scripts/apply-kernel-patches.sh <kernel-tree-dir>
 #
 # Order is significant:
 #   1. 16x16 font data   -> creates font_cjk_16x16.h / (empty) font_cjk_32x32.h
