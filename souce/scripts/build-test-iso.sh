@@ -59,6 +59,22 @@ echo "    rmmod ozhtty_i18n                    回退内置表"
 echo "    poweroff -f                          关机"
 echo "=========================================================="
 echo
+# Translation-verification: load the LKM (fresh table) and inject sample
+# A-level error lines through /dev/kmsg; they should appear on screen in
+# Chinese while the serial console keeps English.
+if [ -f /ozhtty_i18n.ko ]; then
+	insmod /ozhtty_i18n.ko
+	echo 'i2c_hid_acpi i2c-ELAN1203:00: failed to reset device: -110' > /dev/kmsg
+	echo 'nvme nvme0: I/O tag 12 (0014) QID 3 timeout, disable controller' > /dev/kmsg
+	echo 'usb 3-2: unable to enumerate USB device' > /dev/kmsg
+	echo 'usb 1-1: Cannot enable. Maybe the USB cable is bad?' > /dev/kmsg
+	echo 'EXT4-fs error (device sda1): ext4_journal_check_start:83: comm kworker/u16:3: e2fsck requested' > /dev/kmsg
+	echo 'XFS (sdb2): Filesystem has been shut down due to log error (0x5).' > /dev/kmsg
+	echo 'FAT-fs (sdc1): Filesystem has been set read-only' > /dev/kmsg
+	echo 'nfs-3: server 192.168.1.10 not responding, timed out' > /dev/kmsg
+	echo 'i915 0000:00:02.0: GPU HANG: ecode 9:1:00000000' > /dev/kmsg
+	echo 'EXT4-fs (sda2): Remounting filesystem read-only' > /dev/kmsg
+fi
 exec setsid cttyhack sh
 EOF
 chmod 755 "$WORK/initramfs/init"

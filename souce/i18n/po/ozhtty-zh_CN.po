@@ -13,23 +13,23 @@ msgstr ""
 
 #. src: arch/x86/kernel/setup.c:911
 msgid "Command line: %s\n"
-msgstr "命令行：%s\n"
+msgstr "命令行: %s\n"
 
 #. src: arch/x86/kernel/e820.c:1236
 msgid "BIOS-provided physical RAM map:\n"
-msgstr "BIOS 提供的物理内存映射：\n"
+msgstr "BIOS 提供的物理内存映射: \n"
 
 #. src: arch/x86/kernel/setup.c:864
 msgid "NX (Execute Disable) protection: active\n"
-msgstr "NX（执行禁用）保护：已启用\n"
+msgstr "NX（执行禁用）保护: 已启用\n"
 
 #. src: drivers/firmware/dmi_scan.c:834
 msgid "DMI: Memory slots populated: %d/%d\n"
-msgstr "DMI: 已安装内存插槽：%d/%d\n"
+msgstr "DMI: 已安装内存插槽: %d/%d\n"
 
 #. src: arch/x86/kernel/cpu/mtrr/generic.c:389
 msgid "MTRR map: %u entries (%u fixed + %u variable; max %u), built from %u variable MTRRs\n"
-msgstr "MTRR 映射：%u 个条目（%u 固定 + %u 可变；最大 %u），由 %u 个可变 MTRR 构建\n"
+msgstr "MTRR 映射: %u 个条目（%u 固定 + %u 可变；最大 %u），由 %u 个可变 MTRR 构建\n"
 
 #. src: arch/x86/mm/numa.c:209
 msgid "Faking a node at [mem %#018Lx-%#018Lx]\n"
@@ -37,7 +37,7 @@ msgstr "在 [mem %#018Lx-%#018Lx] 伪造节点\n"
 
 #. src: mm/mm_init.c:1885
 msgid "Zone ranges:\n"
-msgstr "区域范围：\n"
+msgstr "区域范围: \n"
 
 #. src: mm/mm_init.c:1902
 msgid "Movable zone start for each node\n"
@@ -53,11 +53,11 @@ msgstr "初始化节点 %d 的内存 [mem %#018Lx-%#018Lx]\n"
 
 #. src: mm/page_alloc.c:6082
 msgid "Built %u zonelists, mobility grouping %s.  Total pages: %ld\n"
-msgstr "已构建 %u 个区域列表，内存迁移分组 %s。总页数：%ld\n"
+msgstr "已构建 %u 个区域列表，内存迁移分组 %s。总页数: %ld\n"
 
 #. src: mm/page_alloc.c:6087
 msgid "Policy zone: %s\n"
-msgstr "策略区域：%s\n"
+msgstr "策略区域: %s\n"
 
 #. src: mm/slub.c:8613
 msgid "SLUB: HWalign=%d, Order=%u-%u, MinObjects=%u, CPUs=%u, Nodes=%u\n"
@@ -81,15 +81,15 @@ msgstr "延迟循环校准（已跳过），使用定时器频率计算.. %lu.%0
 
 #. src: arch/x86/kernel/cpu/common.c:868
 msgid "Last level iTLB entries: 4KB %d, 2MB %d, 4MB %d\n"
-msgstr "最后一级 iTLB 条目：4KB %d，2MB %d，4MB %d\n"
+msgstr "最后一级 iTLB 条目: 4KB %d，2MB %d，4MB %d\n"
 
 #. src: arch/x86/kernel/cpu/common.c:871
 msgid "Last level dTLB entries: 4KB %d, 2MB %d, 4MB %d, 1GB %d\n"
-msgstr "最后一级 dTLB 条目：4KB %d，2MB %d，4MB %d，1GB %d\n"
+msgstr "最后一级 dTLB 条目: 4KB %d，2MB %d，4MB %d，1GB %d\n"
 
 #. src: kernel/pid.c:778
 msgid "pid_max: default: %u minimum: %u\n"
-msgstr "pid_max：默认：%u 最小值：%u\n"
+msgstr "pid_max: 默认: %u 最小值: %u\n"
 
 #. src: security/selinux/hooks.c:7911
 msgid "SELinux:  Initializing.\n"
@@ -101,19 +101,19 @@ msgstr "VFS: 磁盘配额 %s\n"
 
 #. src: fs/quota/dquot.c:3055
 msgid "VFS: Dquot-cache hash table entries: %ld (order %ld, %ld bytes)\n"
-msgstr "VFS: Dquot 缓存哈希表条目：%ld（阶 %ld，%ld 字节）\n"
+msgstr "VFS: Dquot 缓存哈希表条目: %ld（阶 %ld，%ld 字节）\n"
 
 #. src: kernel/time/timer_migration.c:1861
 msgid "Timer migration: %d hierarchy levels; %d children per group; %d crossnode level\n"
-msgstr "定时器迁移：%d 个层次级别；每组 %d 个子项；跨节点级别 %d\n"
+msgstr "定时器迁移: %d 个层次级别；每组 %d 个子项；跨节点级别 %d\n"
 
 #. src: mm/mm_init.c:2679
 msgid "Memory: %luK/%luK available (%luK kernel code, %luK rwdata, %luK rodata, %luK init, %luK bss, %luK reserved, %luK cma-reserved)\n"
-msgstr "内存：%1$luK/%2$luK 可用（内核代码 %3$luK，读写数据 %4$luK，只读数据 %5$luK，init %6$luK，bss %7$luK，保留 %8$luK，CMA 保留 %9$luK）\n"
+msgstr "内存: %1$luK/%2$luK 可用（内核代码 %3$luK，读写数据 %4$luK，只读数据 %5$luK，init %6$luK，bss %7$luK，保留 %8$luK，CMA 保留 %9$luK）\n"
 
 #. src: kernel/futex/core.c:2054
 msgid "futex hash table entries: %lu (%lu bytes on %d NUMA nodes, total %lu KiB, %s).\n"
-msgstr "futex 哈希表条目：%1$lu（%2$lu 字节，共 %3$d 个 NUMA 节点，合计 %4$lu KiB，%5$s）。\n"
+msgstr "futex 哈希表条目: %1$lu（%2$lu 字节，共 %3$d 个 NUMA 节点，合计 %4$lu KiB，%5$s）。\n"
 
 #. src: drivers/cpuidle/governor.c:70
 msgid "cpuidle: using governor %s\n"
@@ -189,7 +189,7 @@ msgstr "已注册 taskstats 版本 %d\n"
 
 #. src: sound/last.c:15
 msgid "ALSA device list:\n"
-msgstr "ALSA 设备列表：\n"
+msgstr "ALSA 设备列表: \n"
 
 #. src: sound/last.c:25
 msgid "  No soundcards found.\n"
@@ -225,7 +225,7 @@ msgstr "ACPI: 早期表校验和验证已禁用\n"
 
 #. src: arch/x86/kernel/acpi/boot.c:1018
 msgid "ACPI: PM-Timer IO Port: %#x\n"
-msgstr "ACPI: PM 定时器 IO 端口：%#x\n"
+msgstr "ACPI: PM 定时器 IO 端口: %#x\n"
 
 #. src: drivers/acpi/tables.c:113
 msgid "ACPI: LAPIC_NMI (acpi_id[0x%02x] %s %s lint[0x%x])\n"
@@ -245,7 +245,7 @@ msgstr "CPU 拓扑: 允许 %u 个当前 CPU 加 %u 个热插拔 CPU\n"
 
 #. src: kernel/power/snapshot.c:1020
 msgid "PM: hibernation: Registered nosave memory: [mem %#010llx-%#010llx]\n"
-msgstr "PM: hibernation: 已注册不保存内存：[mem %#010llx-%#010llx]\n"
+msgstr "PM: hibernation: 已注册不保存内存: [mem %#010llx-%#010llx]\n"
 
 #. src: arch/x86/kernel/paravirt.c:43
 msgid "Booting paravirtualized kernel on %s\n"
@@ -281,7 +281,7 @@ msgstr "smp: 正在启动从 CPU ...\n"
 
 #. src: arch/x86/kernel/smpboot.c:792
 msgid "smpboot: x86: Booting SMP configuration:\n"
-msgstr "smpboot: x86: 正在启动 SMP 配置：\n"
+msgstr "smpboot: x86: 正在启动 SMP 配置: \n"
 
 #. src: kernel/smp.c:1005
 msgid "smp: Brought up %d node%s, %d CPU%s\n"
@@ -349,7 +349,7 @@ msgstr "rcu: %1$s: 根据竞争情况设置 srcu_struct 大小。\n"
 
 #. src: drivers/tty/vt/vt.c:3890
 msgid "Console: %s %s %dx%d\n"
-msgstr "控制台：%s %s %dx%d\n"
+msgstr "控制台: %s %s %dx%d\n"
 
 #. src: drivers/base/devtmpfs.c:533
 msgid "devtmpfs: initialized\n"
@@ -357,7 +357,7 @@ msgstr "devtmpfs: 已初始化\n"
 
 #. src: mm/mm_init.c:2500
 msgid "%s hash table entries: %ld (order: %d, %lu bytes, %s)\n"
-msgstr "%1$s 哈希表条目：%2$ld（order: %3$d，%4$lu 字节，%5$s）\n"
+msgstr "%1$s 哈希表条目: %2$ld（order: %3$d，%4$lu 字节，%5$s）\n"
 
 #. src: net/socket.c:3270
 msgid "NET: Registered %s protocol family\n"
@@ -389,15 +389,15 @@ msgstr "  节点 %3d: [mem %#018Lx-%#018Lx]\n"
 
 #. src: mm/mm_init.c:876
 msgid "On node %d, zone %s: %lld pages in unavailable ranges\n"
-msgstr "节点 %d 区域 %s：%lld 页位于不可用范围\n"
+msgstr "节点 %d 区域 %s: %lld 页位于不可用范围\n"
 
 #. src: mm/mm_init.c:2637
 msgid "mem auto-init: stack:%s, heap alloc:%s, heap free:%s\n"
-msgstr "内存自动初始化：栈:%s，堆分配:%s，堆释放:%s\n"
+msgstr "内存自动初始化: 栈:%s，堆分配:%s，堆释放:%s\n"
 
 #. src: kernel/sched/core.c:7745
 msgid "Dynamic Preempt: voluntary\n"
-msgstr "动态抢占：voluntary\n"
+msgstr "动态抢占: voluntary\n"
 
 #. src: kernel/time/clocksource.c:1220
 msgid "clocksource: %s: mask: 0x%llx max_cycles: 0x%llx, max_idle_ns: %lld ns\n"
@@ -961,11 +961,11 @@ msgstr "VFS: 无法打开根设备 \"%s\" 或 %s: 错误 %d\n"
 
 #. src: init/do_mounts.c:222
 msgid "Please append a correct \"root=\" boot option; here are the available partitions:\n"
-msgstr "请追加正确的 \"root=\" 启动选项；以下是可用分区：\n"
+msgstr "请追加正确的 \"root=\" 启动选项；以下是可用分区: \n"
 
 #. src: init/do_mounts.c:230
 msgid "List of all bdev filesystems:\n"
-msgstr "所有块设备文件系统列表：\n"
+msgstr "所有块设备文件系统列表: \n"
 
 #. src: fs/super.c:1690
 msgid "%s: Can't lookup blockdev\n"
@@ -1125,7 +1125,7 @@ msgstr "%s: 加载树外模块，内核将被标记污染\n"
 
 #. src: kernel/module/main.c:2566
 msgid "%s: module verification failed: signature and/or required key missing - tainting kernel\n"
-msgstr "%s: 模块验证失败：签名和/或所需密钥缺失 - 内核将被标记污染\n"
+msgstr "%s: 模块验证失败: 签名和/或所需密钥缺失 - 内核将被标记污染\n"
 
 #. src: arch/x86/mm/init_64.c:1420
 msgid "Write protecting the kernel read-only data: %luk\n"
@@ -1138,3 +1138,236 @@ msgstr "XFS (%s): 干净挂载完成\n"
 #. src: drivers/ata/libata-core.c:3346
 msgid "ata%d: SATA link down (SStatus %s SControl %s)\n"
 msgstr "ata%d: SATA 链路断开（SStatus %s SControl %s）\n"
+
+#. src: drivers/gpu/drm/i915/i915_gpu_error.c:2048
+msgid "i915 %s: GPU HANG: ecode %d:%x:%08x\n"
+msgstr "i915 %s: GPU 挂起: ecode %d:%x:%08x\n"
+
+#. src: drivers/gpu/drm/i915/i915_gpu_error.c:2055
+msgid "i915 %s: GPU HANG: ecode %d:%x:%08x, in %s [%d]\n"
+msgstr "i915 %s: GPU 挂起: ecode %d:%x:%08x, 于 %s [%d]\n"
+
+#. src: drivers/hid/i2c-hid/i2c-hid-core.c:443
+msgid "%s: failed to change power setting.\n"
+msgstr "%s: 修改电源设置失败。\n"
+
+#. src: drivers/hid/i2c-hid/i2c-hid-core.c:491
+msgid "%s: failed to reset device: %d\n"
+msgstr "%s: 复位设备失败: %d\n"
+
+#. src: drivers/hid/i2c-hid/i2c-hid-core.c:516
+msgid "%s: device did not ack reset within 1000 ms\n"
+msgstr "%s: 设备未在 1000 ms 内确认复位\n"
+
+#. src: drivers/hid/i2c-hid/i2c-hid-core.c:797
+msgid "%s: reading report descriptor failed\n"
+msgstr "%s: 读取报告描述符失败\n"
+
+#. src: drivers/hid/i2c-hid/i2c-hid-core.c:918
+msgid "%s: failed to fetch HID descriptor: %d\n"
+msgstr "%s: 获取 HID 描述符失败: %d\n"
+
+#. src: drivers/input/mouse/psmouse-base.c:1273
+msgid "%s: Failed to reset mouse on %s: %d\n"
+msgstr "%s: 在 %s 上复位鼠标失败: %d\n"
+
+#. src: drivers/input/mouse/psmouse-base.c:285
+msgid "%s at %s lost sync at byte %d\n"
+msgstr "%s（%s）在字节 %d 处失去同步\n"
+
+#. src: drivers/nvme/host/pci.c:1657
+msgid "nvme %s: controller is down; will reset: CSTS=0x%x, PCI_STATUS=0x%hx\n"
+msgstr "nvme %s: 控制器已下线，即将重置: CSTS=0x%x, PCI_STATUS=0x%hx\n"
+
+#. src: drivers/nvme/host/pci.c:1739
+msgid "nvme %s: I/O tag %d (%04x) QID %d timeout, disable controller\n"
+msgstr "nvme %s: I/O tag %d (%04x) QID %d 超时，禁用控制器\n"
+
+#. src: drivers/nvme/host/pci.c:1758
+msgid "nvme %s: I/O tag %d (%04x) opcode %#x (%s) QID %d timeout, reset controller\n"
+msgstr "nvme %s: I/O tag %d (%04x) opcode %#x (%s) QID %d 超时，重置控制器\n"
+
+#. src: drivers/nvme/host/pci.c:1776
+msgid "nvme %s: I/O tag %d (%04x) opcode %#x (%s) QID %d timeout, aborting req_op:%s(%u) size:%u\n"
+msgstr "nvme %s: I/O tag %d (%04x) opcode %#x (%s) QID %d 超时，中止 req_op:%s(%u) size:%u\n"
+
+#. src: drivers/nvme/host/pci.c:3270
+msgid "nvme %s: Disabling device after reset failure: %d\n"
+msgstr "nvme %s: 重置失败，禁用设备: %d\n"
+
+#. src: drivers/nvme/host/core.c:3592
+msgid "nvme %s: Identify Controller failed (%d)\n"
+msgstr "nvme %s: Identify Controller 失败 (%d)\n"
+
+#. src: drivers/nvme/host/core.c:2685
+msgid "nvme %s: Device not ready; aborting %s, CSTS=0x%x\n"
+msgstr "nvme %s: 设备未就绪，中止 %s, CSTS=0x%x\n"
+
+#. src: drivers/nvme/host/core.c:4813
+msgid "nvme %s: Fw activation timeout, reset controller\n"
+msgstr "nvme %s: 固件激活超时，重置控制器\n"
+
+#. src: drivers/nvme/host/core.c
+msgid "nvme %s: Could not set queue count (%d)\n"
+msgstr "nvme %s: 无法设置队列数 (%d)\n"
+
+#. src: drivers/nvme/host/core.c
+msgid "nvme %s: failed to set APST feature (%d)\n"
+msgstr "nvme %s: 设置 APST 特性失败 (%d)\n"
+
+#. src: drivers/nvme/host/core.c
+msgid "nvme %s: Command set not reported for nsid:%d\n"
+msgstr "nvme %s: nsid:%d 未报告命令集\n"
+
+#. src: drivers/nvme/host/core.c
+msgid "nvme %s: Get FW SLOT INFO log error\n"
+msgstr "nvme %s: 获取 FW SLOT INFO 日志错误\n"
+
+#. src: drivers/nvme/host/pci.c
+msgid "nvme %s: IO queues lost\n"
+msgstr "nvme %s: I/O 队列丢失\n"
+
+#. src: drivers/nvme/host/pci.c
+msgid "nvme %s: IO queues not created\n"
+msgstr "nvme %s: I/O 队列未创建\n"
+
+#. src: drivers/usb/core/hub.c:3160
+msgid "usb %s: Cannot enable. Maybe the USB cable is bad?\n"
+msgstr "usb %s: 无法启用，USB 线缆可能不良?\n"
+
+#. src: drivers/usb/core/hub.c:5076
+msgid "usb %s: device descriptor read/64, error %d\n"
+msgstr "usb %s: 设备描述符读取/64，错误 %d\n"
+
+#. src: drivers/usb/core/hub.c:5189
+msgid "usb %s: device descriptor read/all, error %d\n"
+msgstr "usb %s: 设备描述符读取/all，错误 %d\n"
+
+#. src: drivers/usb/core/hub.c:5091
+msgid "usb %s: device not accepting address %d, error %d\n"
+msgstr "usb %s: 设备不接受地址 %d，错误 %d\n"
+
+#. src: drivers/usb/core/hub.c:5627
+msgid "usb %s: unable to enumerate USB device\n"
+msgstr "usb %s: 无法枚举 USB 设备\n"
+
+#. src: drivers/usb/core/hub.c
+msgid "usb %s: bad descriptor, ignoring hub\n"
+msgstr "usb %s: 描述符异常，忽略集线器\n"
+
+#. src: drivers/usb/core/hub.c
+msgid "usb %s: connect-debounce failed\n"
+msgstr "usb %s: 连接消抖失败\n"
+
+#. src: drivers/usb/core/hub.c
+msgid "usb %s: config failed, %s (err %d)\n"
+msgstr "usb %s: 配置失败，%s (err %d)\n"
+
+#. src: drivers/usb/core/hub.c
+msgid "usb %s: can't read configurations, error %d\n"
+msgstr "usb %s: 读取配置失败，错误 %d\n"
+
+#. src: drivers/usb/core/hub.c
+msgid "usb %s: over-current condition\n"
+msgstr "usb %s: 端口过流\n"
+
+#. src: drivers/usb/core/hub.c
+msgid "usb %s: disabled by hub (EMI?), re-enabling...\n"
+msgstr "usb %s: 被集线器禁用（EMI?），正在重新启用…\n"
+
+#. src: fs/ext4/super.c:734
+msgid "EXT4-fs (%s): Remounting filesystem read-only\n"
+msgstr "EXT4-fs (%s): 以只读重新挂载文件系统\n"
+
+#. src: fs/ext4/super.c:823
+msgid "EXT4-fs error (device %s): %s:%d: comm %s: %s\n"
+msgstr "EXT4-fs 错误 (设备 %s): %s:%d: comm %s: %s\n"
+
+#. src: fs/ext4/super.c:777
+msgid "EXT4-fs (%s): previous I/O error to superblock detected\n"
+msgstr "EXT4-fs (%s): 检测到此前超级块 I/O 错误\n"
+
+#. src: fs/jbd2/journal.c:2638
+msgid "Aborting journal on device %s.\n"
+msgstr "中止设备 %s 上的日志。\n"
+
+#. src: fs/jbd2/journal.c
+msgid "JBD2: journal recovery failed\n"
+msgstr "JBD2: 日志恢复失败\n"
+
+#. src: fs/jbd2/journal.c
+msgid "JBD2: journal reset failed\n"
+msgstr "JBD2: 日志重置失败\n"
+
+#. src: fs/jbd2/journal.c
+msgid "JBD2: Cannot enable fast commits.\n"
+msgstr "JBD2: 无法启用快速提交。\n"
+
+#. src: fs/jbd2/journal.c
+msgid "%s: Cannot locate journal superblock\n"
+msgstr "%s: 找不到日志超级块\n"
+
+#. src: fs/jbd2/journal.c
+msgid "%s: Cannot read journal superblock\n"
+msgstr "%s: 无法读取日志超级块\n"
+
+#. src: fs/jbd2/journal.c
+msgid "JBD2: (error %d) unable to wipe journal at physical blocks [%llu, %llu)\n"
+msgstr "JBD2: 错误 %d，无法擦除物理块 [%llu, %llu) 处的日志\n"
+
+#. src: fs/xfs/xfs_log.c:3492
+msgid "XFS (%s): Filesystem has been shut down due to log error (0x%x).\n"
+msgstr "XFS (%s): 文件系统因日志错误已停用 (0x%x)。\n"
+
+#. src: fs/xfs/xfs_log.c:3495
+msgid "XFS (%s): Please unmount the filesystem and rectify the problem(s).\n"
+msgstr "XFS (%s): 请卸载文件系统并处理问题。\n"
+
+#. src: fs/xfs/libxfs/xfs_sb.c:358
+msgid "XFS (%s): Corruption detected in superblock read-only compatible features (0x%x)!\n"
+msgstr "XFS (%s): 检测到超级块只读兼容特性损坏 (0x%x)!\n"
+
+#. src: fs/fat/misc.c:39
+msgid "FAT-fs (%s): Filesystem has been set read-only\n"
+msgstr "FAT-fs (%s): 文件系统已设为只读\n"
+
+#. src: fs/fat/inode.c:685
+msgid "FAT-fs (%s): Volume was not properly unmounted. Some data may be corrupt. Please run fsck.\n"
+msgstr "FAT-fs (%s): 卷未正常卸载，部分数据可能已损坏，请运行 fsck。\n"
+
+#. src: fs/fat/inode.c:1446
+msgid "FAT-fs (%s): bogus logical sector size %u\n"
+msgstr "FAT-fs (%s): 逻辑扇区大小非法: %u\n"
+
+#. src: net/sunrpc/clnt.c:2582
+msgid "%s: server %s not responding, timed out\n"
+msgstr "%s: 服务器 %s 无响应，已超时\n"
+
+#. src: net/sunrpc/clnt.c:2597
+msgid "%s: server %s not responding, still trying\n"
+msgstr "%s: 服务器 %s 仍无响应，继续尝试\n"
+
+#. src: block/blk-core.c
+msgid "Trying to write to read-only block-device %pg\n"
+msgstr "尝试写入只读块设备 %pg\n"
+
+#. src: drivers/ata/libata-eh.c
+msgid "ata%d: hard resetting link\n"
+msgstr "ata%d: 硬重置链路\n"
+
+#. src: drivers/input/serio/i8042.c
+msgid "i8042: Can't read CTR while initializing i8042\n"
+msgstr "i8042: 初始化 i8042 时无法读取 CTR\n"
+
+#. src: drivers/input/serio/i8042.c
+msgid "i8042: Can't reactivate %s port\n"
+msgstr "i8042: 无法重新激活 %s 端口\n"
+
+#. src: kernel/power/swap.c
+msgid "PM: Cannot find swap device, try swapon -a\n"
+msgstr "PM: 找不到交换设备，请尝试 swapon -a\n"
+
+#. src: kernel/power/user.c
+msgid "PM: Cannot get swap writer\n"
+msgstr "PM: 无法获取交换区写入器\n"
+

@@ -93,7 +93,7 @@ souce/scripts/apply-kernel-patches.sh souce/kernel/tree/linux-6.18.71
 KIF config → KIF builtin → console-printk UTF-8」顺序应用，全部 `--fuzz=0 --batch --forward`，
 最后把生成的 `i18n/src/ozhtty_i18n_table.inc` 复制到 `kernel/printk/ozhtty-i18n-table.inc`。
 
-## 翻译表（阶段二进行中 · 282 条）
+## 翻译表（阶段二进行中 · 340 条）
 
 - 术语表：`docs/terminology.md`（术语表先行，文档第 12 章）
 - 翻译目录：`i18n/po/ozhtty-zh_CN.po` —— 100 条，msgid 为内核原始格式模板（含 `%lu` 等），
@@ -225,10 +225,11 @@ cd i18n/src && make KBUILD_MODPOST_WARN=1   # 内核未完整构建时加 KBUILD
 
 ## 阶段二进展（2026-12-25）
 
-- 翻译表：284 / 500 条（批次一 +156 条：启动日志剩余模板、挂载/文件系统、USB、报错路径；
-  批次二 +28 条：USB 存储/SCSI 磁盘、网卡链路状态、挂起/关机/OOM、init 执行失败、模块加载等运行时消息）；
-  qemu 启动日志 380 行中命中翻译 299 行（约 79%）；剩余为 ACPI 表转储、panic/Oops 回溯
-  （按文档 5.2 强制英文）、BAR/ROM 资源转储、版权声明等按策略保留英文的内容
+- 翻译表：340 条（批次一 +156 条：启动日志剩余模板、挂载/文件系统、USB、报错路径；
+  批次二 +28 条：USB 存储/SCSI 磁盘、网卡链路状态、挂起/关机/OOM、init 执行失败、模块加载等运行时消息；
+  批次三错误专项 +58 条：触摸板 i2c-hid、NVMe 超时/重置、USB 枚举失败、ext4/XFS/FAT 严重错误、
+  NFS 无响应、GPU HANG、i8042、电源挂起失败等 A 级告警；另 29 处全角冒号统一为半角）；
+  翻译范围按文档 12.1「状态感知优先」分级执行：A 必翻 / B 里程碑 / C 保持英文
 - 强制英文（文档 5.2）：panic、Oops（`oops_in_progress`）、硬中断/软中断/NMI
   （`in_interrupt()`）、`CONFIG_FONT_CJK*` 缺失、串口/netconsole/extended console、
   nbcon atomic 路径
@@ -252,7 +253,11 @@ cd i18n/src && make KBUILD_MODPOST_WARN=1   # 内核未完整构建时加 KBUILD
 - [x] 合并去重（2026-12-26）：删除 2 对完全重复条目（CPU topo / printk buffer，
       批次一二标点风格不一致所致），284 → 282 条；SMBIOS/USB 形近模板经 C 匹配器
       验证全部存活（占位符数量不同对应不同实机输出）
-- [ ] 阶段二：500 条扩展（当前 284 条；批次三：NFS/块设备 I/O 错误、sysrq、CPU 热插拔、initramfs 等）
+- [x] 阶段二批次三（错误专项，2026-12-26）：+58 条 A 级告警（触摸板 i2c-hid、NVMe 超时/重置、
+      USB 枚举失败、ext4/XFS/FAT 严重错误、NFS 无响应、GPU HANG、i8042、电源挂起失败），
+      282 → 340 条；29 处全角冒号统一半角；「翻译价值分级」策略入术语表 + 技术文档 12.1
+- [ ] 阶段二批次四：按 A 级关键词继续扩补（i915 细分、SCSI、md/raid、更多文件系统错误）；
+      完成口径 = 关键消息覆盖（坏了的事和关键状态全中文），不设固定条数目标
 - [ ] 阶段二：字形缺失兜底验证
 - [ ] 阶段二：systemd / locale 全链路中文显示验证
 - [ ] 阶段二：物理机兼容性测试

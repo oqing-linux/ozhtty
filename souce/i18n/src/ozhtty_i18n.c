@@ -36,8 +36,9 @@ static int __init ozhtty_i18n_init(void)
 	if (ret)
 		pr_err("ozhtty-i18n: register failed (%d)\n", ret);
 	else
-		pr_info("ozhtty-i18n: translation table registered (%u entries)\n",
-			(unsigned int)OZHTTY_TPL_COUNT);
+		pr_info("ozhtty-i18n: translation table registered (%u+%u entries)\n",
+			(unsigned int)OZHTTY_TPL_COUNT,
+			(unsigned int)OZHTTY_TPL_ANY_COUNT);
 	return ret;
 }
 module_init(ozhtty_i18n_init);

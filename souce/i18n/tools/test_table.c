@@ -55,12 +55,12 @@ int main(void)
 	/* --- plain literal lines --- */
 	chk("bios-map",
 	    "BIOS-provided physical RAM map:\n",
-	    "BIOS 提供的物理内存映射：\n");
+	    "BIOS 提供的物理内存映射: \n");
 	chk("command-line", "Command line: console=ttyS0 panic=-1\n",
-	    "命令行：console=ttyS0 panic=-1\n");
+	    "命令行: console=ttyS0 panic=-1\n");
 	chk("nx-active",
 	    "NX (Execute Disable) protection: active\n",
-	    "NX（执行禁用）保护：已启用\n");
+	    "NX（执行禁用）保护: 已启用\n");
 	chk("scsi-init", "SCSI subsystem initialized\n", "SCSI 子系统已初始化\n");
 
 	/* --- timestamp prefix is preserved --- */
@@ -71,13 +71,13 @@ int main(void)
 	/* --- numeric capture with length modifiers --- */
 	chk("memory-9-args",
 	    "Memory: 974036K/1048056K available (19257K kernel code, 2909K rwdata, 17780K rodata, 2840K init, 840K bss, 70252K reserved, 0K cma-reserved)\n",
-	    "内存：974036K/1048056K 可用（内核代码 19257K，读写数据 2909K，只读数据 17780K，init 2840K，bss 840K，保留 70252K，CMA 保留 0K）\n");
+	    "内存: 974036K/1048056K 可用（内核代码 19257K，读写数据 2909K，只读数据 17780K，init 2840K，bss 840K，保留 70252K，CMA 保留 0K）\n");
 	chk("pid_max",
 	    "pid_max: default: 32768 minimum: 301\n",
-	    "pid_max：默认：32768 最小值：301\n");
+	    "pid_max: 默认: 32768 最小值: 301\n");
 	chk("mtrr",
 	    "MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs\n",
-	    "MTRR 映射：4 个条目（3 固定 + 1 可变；最大 19），由 8 个可变 MTRR 构建\n");
+	    "MTRR 映射: 4 个条目（3 固定 + 1 可变；最大 19），由 8 个可变 MTRR 构建\n");
 	chk("usb-driver",
 	    "usbcore: registered new interface driver usbfs\n",
 	    "usbcore: 已注册新的接口驱动 usbfs\n");
@@ -102,7 +102,7 @@ int main(void)
 	    "ACPI: 在块 00 到 0F 中启用了 2 个 GPE\n");
 	chk("futex-reorder",
 	    "futex hash table entries: 512 (32768 bytes on 1 NUMA nodes, total 32 KiB, linear).\n",
-	    "futex 哈希表条目：512（32768 字节，共 1 个 NUMA 节点，合计 32 KiB，linear）。\n");
+	    "futex 哈希表条目: 512（32768 字节，共 1 个 NUMA 节点，合计 32 KiB，linear）。\n");
 
 	/* --- messages that themselves start with padding spaces --- */
 	chk("leading-space-plain",
@@ -118,7 +118,7 @@ int main(void)
 	/* --- generic leading-placeholder template --- */
 	chk("hash-table-generic",
 	    "Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)\n",
-	    "Dentry cache 哈希表条目：131072（order: 8，1048576 字节，linear）\n");
+	    "Dentry cache 哈希表条目: 131072（order: 8，1048576 字节，linear）\n");
 
 	/* --- adjacent multi-%s and numeric/hex specifiers --- */
 	chk("i8042-ps2",
@@ -136,6 +136,23 @@ int main(void)
 	    "Random text 123\n", "Random text 123\n");
 	chk("mid-line-differs",
 	    "Command line: foo\n extra", "Command line: foo\n extra");
+
+	/* --- batch 3: A-level error messages --- */
+	chk("nvme-io-timeout",
+	    "nvme nvme0: I/O tag 12 (0014) QID 3 timeout, disable controller\n",
+	    "nvme nvme0: I/O tag 12 (0014) QID 3 超时，禁用控制器\n");
+	chk("ext4-error",
+	    "EXT4-fs error (device sda1): ext4_journal_check_start:83: comm kworker/u16:3: e2fsck requested\n",
+	    "EXT4-fs 错误 (设备 sda1): ext4_journal_check_start:83: comm kworker/u16:3: e2fsck requested\n");
+	chk("i2c-hid-reset",
+	    "i2c_hid_acpi i2c-ELAN1203:00: failed to reset device: -110\n",
+	    "i2c_hid_acpi i2c-ELAN1203:00: 复位设备失败: -110\n");
+	chk("usb-enumerate-fail",
+	    "usb 3-2: unable to enumerate USB device\n",
+	    "usb 3-2: 无法枚举 USB 设备\n");
+	chk("xfs-shutdown",
+	    "XFS (sdb2): Filesystem has been shut down due to log error (0x5).\n",
+	    "XFS (sdb2): 文件系统因日志错误已停用 (0x5)。\n");
 
 	/* --- capacity guard: must fall back instead of overflowing --- */
 	chk_cap("cap-tiny", "Command line: x\n", 8);
