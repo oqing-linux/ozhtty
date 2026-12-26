@@ -70,7 +70,14 @@ def compile_entry(lineno, msgid, msgstr):
                 raise ValueError(f"line {lineno}: placeholder %{idx} out of range (have {n_args})")
             out_parts.append("\x02" + chr(idx))
 
-    if out_pos != n_args:
+    if numbered:
+        # A numbered msgstr may repeat a specifier; every msgid argument
+        # must be covered at least once.
+        refs = {v["num"] for k, v in op if k == "spec"}
+        if len(refs) != n_args:
+            raise ValueError(f"line {lineno}: numbered refs cover {len(refs)} "
+                             f"of {n_args} args")
+    elif out_pos != n_args:
         raise ValueError(f"line {lineno}: msgid has {n_args} args, msgstr has {out_pos}")
 
     pat = "".join(pat_parts)
@@ -87,9 +94,14 @@ def main(argv):
 
     po_path, out_path = Path(argv[1]), Path(argv[2])
     entries = []
+    seen = set()
     for lineno, msgid, msgstr in parse_po(po_path):
         if not msgid:  # PO header
             continue
+        if msgid in seen:
+            raise ValueError(f"line {lineno}: duplicate msgid: {msgid!r} "
+                             "(gen-table does not deduplicate; fix the PO)")
+        seen.add(msgid)
         if not msgstr or msgstr == msgid:
             print(f"warning: line {lineno}: untranslated entry skipped: {msgid!r}",
                   file=sys.stderr)

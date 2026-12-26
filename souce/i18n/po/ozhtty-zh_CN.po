@@ -1397,8 +1397,8 @@ msgid "%s*ERROR* GT%d: %s reset request timed out: {request: %08x, RESET_CTL: %0
 msgstr "%s*ERROR* GT%d: %s 重置请求超时: {request: %08x, RESET_CTL: %08x}\n"
 
 #. src: drivers/gpu/drm/i915/gt/uc/intel_uc_fw.c:1139 (gt_probe_error)
-msgid "%s*ERROR* GT%d: Failed to load %s firmware %s %pe\n"
-msgstr "%s*ERROR* GT%d: 加载 %s 固件 %s 失败 %pe\n"
+msgid "%s*ERROR* GT%d: Failed to load %s firmware %s %s\n"
+msgstr "%s*ERROR* GT%d: 加载 %s 固件 %s 失败 %s\n"
 
 #. src: drivers/gpu/drm/i915/display/intel_dmc.c:1224 (drm_err)
 msgid "%s*ERROR* Truncated DMC firmware, refusing.\n"

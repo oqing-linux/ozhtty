@@ -105,7 +105,8 @@ KIF config → KIF builtin → console-printk UTF-8」顺序应用，全部 `--f
   - 匹配前仅剥离 `[timestamp]` 后的单个分隔空格，消息自身前导缩进保留（如缩进 2 空的条目）
   - 逐条回退英文；输出超过 512 字节或缓冲区不足时保持原英文
 - 校验关卡：`i18n/tools/check-placeholders.py`（数量/类型/顺序、长度修饰符、`*` 宽度、`%N$` 重排）
-- 单元测试：`i18n/tools/test_table.c`（33 项：数字捕获、字符串锚定、编号重排、无匹配回退、容量保护，含 7 项 UTF-8 用例）
+- 单元测试：`i18n/tools/test_table.c`（42 项：数字捕获、字符串锚定、编号重排、无匹配回退、
+  容量保护，含 7 项 UTF-8 用例；构建闸门另校验指针扩展（%p 后跟字母）与重复 msgid）
 
 ```bash
 make -C souce/i18n/src table   # 校验 PO + 重新生成 ozhtty_i18n_table.inc

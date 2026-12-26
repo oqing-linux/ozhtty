@@ -397,7 +397,7 @@ static const struct ozhtty_tpl_entry ozhtty_tpls_any[61] = {
 	{ "\001s*ERROR* GT\001d: Failed to initialise HW following reset (\001d)\n", "\002\001*ERROR* GT\002\002: 重置后初始化硬件失败 (\002\003)\n" },
 	{ "\001s*ERROR* GT\001d: \001s timed out, cancelling all in-flight rendering.\n", "\002\001*ERROR* GT\002\002: \002\003 超时，正在取消所有进行中的渲染。\n" },
 	{ "\001s*ERROR* GT\001d: \001s reset request timed out: {request: \001x, RESET_CTL: \001x}\n", "\002\001*ERROR* GT\002\002: \002\003 重置请求超时: {request: \002\004, RESET_CTL: \002\005}\n" },
-	{ "\001s*ERROR* GT\001d: Failed to load \001s firmware \001s \001pe\n", "\002\001*ERROR* GT\002\002: 加载 \002\003 固件 \002\004 失败 \002\005e\n" },
+	{ "\001s*ERROR* GT\001d: Failed to load \001s firmware \001s \001s\n", "\002\001*ERROR* GT\002\002: 加载 \002\003 固件 \002\004 失败 \002\005\n" },
 	{ "\001s*ERROR* Truncated DMC firmware, refusing.\n", "\002\001*ERROR* DMC 固件被截断，拒绝加载。\n" },
 	{ "\001s*ERROR* CPU pipe \001c FIFO underrun\n", "\002\001*ERROR* CPU 管道 \002\002 FIFO 下溢\n" },
 	{ "\001s*ERROR* fifo underrun on pipe \001c\n", "\002\001*ERROR* 管道 \002\002 FIFO 下溢\n" },
