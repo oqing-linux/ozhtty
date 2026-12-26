@@ -176,6 +176,34 @@ sudo dpkg -i souce/kernel/tree/linux-image-6.18.71-ozhtty*.deb
 风险提示：测试内核独立命名（-ozhtty），不覆盖发行版内核；如黑屏可从 GRUB
 回退原内核；旧 NVIDIA 专有驱动不可用（nouveau 为模块兜底，或用 simpledrm 基础显示）。
 
+## 实体机 TTY 测试 ISO（Ventoy 引导，2026-12-26）
+
+不动硬盘的实体机测试路径：`souce/scripts/build-test-iso.sh` 产出混合引导 ISO
+（内核 + busybox 静态 initramfs，含 ozhtty_i18n.ko）：
+
+```bash
+souce/scripts/build-test-iso.sh souce/kernel/tree/linux-6.18.71 \
+	souce/kernel/tree/ozhtty-6.18.71-ttytest.iso
+```
+
+- BIOS 引导：GRUB cdboot 核心从 ISO9660 加载（isohybrid 只认 isolinux 签名，
+  GRUB ISO 跳过，Ventoy 以映射 CD 方式引导不受影响）
+- UEFI 引导：`grub-mkstandalone` 把内核+initramfs+配置**全部内嵌**进
+  bootx64.efi，放进 El Torito EFI FAT 镜像，自包含无需文件系统搜索
+- 依赖：busybox-static、genisoimage、mtools、grub-pc-bin、grub-efi-amd64-bin
+- 使用：ISO 拷进 Ventoy U 盘根目录 → 启动选中即可；GRUB 菜单两项
+  （默认 5s 进「中文TTY测试」，第二项为无翻译英文对照）
+
+qemu 验证（BIOS + OVMF UEFI 双模式均通过）：屏幕中文内核日志与中文
+busybox 横幅、shell 可用、串口 0 中文字符。实机测试要点：TigerLake i915
+显示 + cjktty 渲染、翻译生效、键盘输入、NVMe/触摸板（ELAN i2c-hid，
+驱动已编内置）枚举是否正常；initramfs 为内存盘，不写硬盘。
+
+真机驱动补齐（2026-12-25 诊断，已进入 `kernel/configs/ozhtty.config`）：
+触摸板三件套（I2C_DESIGNWARE——注意需先开 CORE，且依赖 COMMON_CLK——
+MFD_INTEL_LPSS、I2C_HID_ACPI + HID_MULTITOUCH）、USER_NS（systemd 沙箱）、
+NF_TABLES（docker/iptables-nft）、ASUS_WMI/WIRELESS/INTEL_HID_EVENT。
+
 ## 构建环境备注（宿主缺依赖时）
 
 宿主未装 `flex` / `bison` / `m4` / `libelf-dev`，目前从 WORK 的 mkosi 构建根借用

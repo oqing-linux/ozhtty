@@ -1,0 +1,136 @@
+#!/bin/bash
+# Build a Ventoy-bootable hybrid ISO for ozhtty physical-machine TTY testing.
+#
+# Contents: ozhtty kernel + busybox-static initramfs providing a shell TTY.
+# Boot paths:
+#   BIOS : GRUB core (cdboot.img + core.img, iso9660 fs) -> kernel/initrd on ISO
+#   UEFI : grub-mkstandalone x86_64-efi with kernel+initrd+cfg fully embedded
+#          (self-contained bootx64.efi inside an El Torito EFI FAT image)
+# Post-process: isohybrid --uefi so raw dd / Ventoy also work.
+#
+# Usage: build-test-iso.sh <kernel-tree-dir> <output.iso>
+#   <kernel-tree-dir> : fully built tree (arch/x86/boot/bzImage ready)
+set -eu
+
+TREE=${1:?usage: $0 <kernel-tree-dir> <output.iso>}
+OUT=${2:?usage: $0 <kernel-tree-dir> <output.iso>}
+
+BZIMAGE=$TREE/arch/x86/boot/bzImage
+[ -f "$BZIMAGE" ] || { echo "ERROR: $BZIMAGE not found (build the kernel first)" >&2; exit 1; }
+[ -x /bin/busybox ] && file /bin/busybox | grep -q 'statically linked' \
+  || { echo "ERROR: /bin/busybox must be statically linked (apt install busybox-static)" >&2; exit 1; }
+[ -f /usr/lib/grub/i386-pc/cdboot.img ] || { echo "ERROR: grub-pc-bin missing" >&2; exit 1; }
+[ -d /usr/lib/grub/x86_64-efi ] || { echo "ERROR: grub-efi-amd64-bin missing" >&2; exit 1; }
+
+WORK=$TREE/../ozhtty-testiso-staging
+rm -rf "$WORK"
+mkdir -p "$WORK/initramfs/bin" "$WORK/iso/boot/grub"
+
+KVER=$(cat "$TREE/include/config/kernel.release")
+
+# ---------- initramfs: busybox shell TTY test environment ----------
+INITRD=$WORK/iso/boot/initramfs-ozhtty.img
+cp /bin/busybox "$WORK/initramfs/bin/busybox"
+chmod 755 "$WORK/initramfs/bin/busybox"
+# kernel execve of /init needs /bin/sh for the shebang before busybox --install runs
+ln -sf busybox "$WORK/initramfs/bin/sh"
+
+cat > "$WORK/initramfs/init" <<EOF
+#!/bin/sh
+/bin/busybox --install -s /bin
+mkdir -p /proc /sys /dev/pts /tmp /etc
+mount -t proc none /proc
+mount -t sysfs none /sys
+mount -t devtmpfs none /dev 2>/dev/null
+mount -t devpts none /dev/pts 2>/dev/null
+hostname ozhtty-test
+echo
+echo "=========================================================="
+echo "  ozhtty $KVER 实体机 TTY 测试环境（busybox）"
+echo "  屏幕应显示中文内核日志；串口(ttyS0)保持英文"
+echo "----------------------------------------------------------"
+echo "  常用命令："
+echo "    dmesg | tail -40                     查看内核日志"
+echo "    cat /proc/sys/kernel/ozhtty_lang     语言开关(1=中文)"
+echo "    echo 0 > /proc/sys/kernel/ozhtty_lang 切英文"
+echo "    echo 1 > /proc/sys/kernel/ozhtty_lang 切中文"
+echo "    insmod /ozhtty_i18n.ko               LKM 接管翻译"
+echo "    rmmod ozhtty_i18n                    回退内置表"
+echo "    poweroff -f                          关机"
+echo "=========================================================="
+echo
+exec setsid cttyhack sh
+EOF
+chmod 755 "$WORK/initramfs/init"
+
+# optional: translation LKM (souce/i18n/src relative to souce/kernel/tree/<kver>)
+LKM=$TREE/../../../i18n/src/ozhtty_i18n.ko
+if [ -f "$LKM" ]; then
+    cp "$LKM" "$WORK/initramfs/ozhtty_i18n.ko"
+    echo "initramfs: bundling $(basename "$LKM")"
+fi
+
+( cd "$WORK/initramfs" && find . | cpio -o -H newc --quiet | gzip -9 ) > "$INITRD"
+
+# ---------- kernel copy + shared boot args ----------
+cp "$BZIMAGE" "$WORK/iso/boot/vmlinuz-ozhtty"
+KERNEL_ARGS="root=/dev/ram0 rdinit=/init console=ttyS0,115200n8 console=tty0"
+
+# ---------- BIOS: grub core on ISO9660 (prefix (cd)), cfg on the CD ----------
+cat > "$WORK/iso/boot/grub/grub.cfg" <<EOF
+set timeout=5
+set default=0
+menuentry "ozhtty $KVER 中文TTY测试 (ozhtty.lang=zh_CN)" {
+	linux /boot/vmlinuz-ozhtty $KERNEL_ARGS ozhtty.lang=zh_CN
+	initrd /boot/initramfs-ozhtty.img
+}
+menuentry "ozhtty $KVER 英文对照 (无翻译)" {
+	linux /boot/vmlinuz-ozhtty $KERNEL_ARGS
+	initrd /boot/initramfs-ozhtty.img
+}
+EOF
+grub-mkimage -O i386-pc -o "$WORK/core.img" -p '(cd)/boot/grub' \
+	biosdisk iso9660 linux linux16 gzio echo test search_label \
+	part_msdos part_gpt normal boot terminal
+cat /usr/lib/grub/i386-pc/cdboot.img "$WORK/core.img" > "$WORK/iso/boot/grub/eltorito.img"
+
+# ---------- UEFI: fully standalone grub with kernel+initrd embedded ----------
+cat > "$WORK/efi-embed.cfg" <<EOF
+set timeout=5
+set default=0
+menuentry "ozhtty $KVER 中文TTY测试 (ozhtty.lang=zh_CN)" {
+	linux (memdisk)/boot/vmlinuz-ozhtty $KERNEL_ARGS ozhtty.lang=zh_CN
+	initrd (memdisk)/boot/initramfs-ozhtty.img
+}
+menuentry "ozhtty $KVER 英文对照 (无翻译)" {
+	linux (memdisk)/boot/vmlinuz-ozhtty $KERNEL_ARGS
+	initrd (memdisk)/boot/initramfs-ozhtty.img
+}
+EOF
+grub-mkstandalone -O x86_64-efi -o "$WORK/bootx64.efi" \
+	"boot/grub/grub.cfg=$WORK/efi-embed.cfg" \
+	"boot/vmlinuz-ozhtty=$WORK/iso/boot/vmlinuz-ozhtty" \
+	"boot/initramfs-ozhtty.img=$INITRD"
+
+# El Torito EFI partition image (FAT) holding the standalone EFI binary
+EFIIMG=$WORK/iso/boot/grub/efi.img
+mformat -i "$EFIIMG" -C -T 65536 -h 255 -s 63 ::
+mmd -i "$EFIIMG" ::/EFI ::/EFI/boot
+mcopy -i "$EFIIMG" "$WORK/bootx64.efi" ::/EFI/boot/bootx64.efi
+
+# ---------- assemble hybrid ISO ----------
+# BIOS: GRUB cdboot El Torito ( Ventoy maps the ISO as virtual CD and boots it).
+# isohybrid only patches isolinux boot images, so GRUB ISOs skip it — raw dd
+# boot on BIOS is not provided; Ventoy (BIOS via mapping / UEFI via ESP) and
+# UEFI firmware need no isohybrid.
+genisoimage -quiet -R -J -V OZHTTY -o "$OUT" \
+	-b boot/grub/eltorito.img -no-emul-boot -boot-load-size 4 -boot-info-table \
+	-eltorito-alt-boot -e boot/grub/efi.img -no-emul-boot \
+	"$WORK/iso"
+if ! isohybrid --uefi "$OUT" 2>/dev/null; then
+	echo "note: skipped isohybrid (GRUB cdboot ISOs lack isolinux hybrid signature; harmless for Ventoy/UEFI)"
+fi
+
+echo "==== 产物 ===="
+ls -la "$OUT"
+echo "Ventoy 使用: 把 ISO 拷进 Ventoy U 盘根目录，启动后选它即可"
