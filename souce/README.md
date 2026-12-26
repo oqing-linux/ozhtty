@@ -1,5 +1,19 @@
 # souce —— ozhtty 源码根
 
+## 快速开始
+
+与 cjktty-patches 相同的用法：仓库只含补丁，内核原包自行下载。
+
+```bash
+wget https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.71.tar.xz
+echo "d11c81147c62c5e79497a5b21c53e157cc76ffca768b677f52d8433664896536  linux-6.18.71.tar.xz" | sha256sum -c
+tar xf linux-6.18.71.tar.xz -C kernel/tree/
+../../build.sh            # 打补丁 → 配置 → 编译内核 → 翻译模块 → 测试 ISO
+```
+
+依赖见下文「构建环境」。`../../build.sh deb` 另出 `.deb` 安装包；`../../build.sh test`
+只跑匹配器单元测试（不需要内核源码）。
+
 ## 目录职责
 
 | 目录 | 职责 |
@@ -24,18 +38,16 @@
 | **6.18.71** | **主锚点（kernel.org 原版）** | 2026-12-23 发布，6.18 LTS 分支（维护至 2028-12），含 CVE-2026-98432 等修复；不再背负 Debian 私有补丁（Debian 官方不维护 6.18.y） |
 | 6.18.15 | 历史基线（已淘汰） | 原 Debian trixie-backports 源码包，落后 56 个点版本，仅 sourcepkg 留档 |
 | 7.3 | 预留跟踪 | 2026 LTS（至 2028-10）；cjktty 7.x 补丁尚新，待成熟后迁移 |
-| 6.12 | 历史基线 | 老素材仍归档于 `WORK/BUILD/kernel-cjktty-archive/`，只读参考 |
 
 ## 内核树状态
 
 `kernel/tree/linux-6.18.71/` 为 **kernel.org 原版源码树**（2026-12-25 解包）：
 
-- 来源 `sourcepkg/linux-6.18.71.tar.xz`（用户下载，SHA256 与 kernel.org
-  `sha256sums.asc` 比对一致：`d11c81147c62c5e79497a5b21c53e157cc76ffca768b677f52d8433664896536`）
+- 来源 kernel.org `linux-6.18.71.tar.xz`（自行下载，SHA256 与官方 `sha256sums.asc` 一致：
+  `d11c81147c62c5e79497a5b21c53e157cc76ffca768b677f52d8433664896536`）
 - 已施加全套补丁（cjktty 显示层 + KIF + 内置表 + console-printk UTF-8），完整编译
-  bzImage 并在 qemu 验证（见下文）
-- 重置回基线：删除该目录后重新解包
-  `cd kernel/tree && tar xf sourcepkg/linux-6.18.71.tar.xz`
+  bzImage 并在 qemu / 实体机验证（见下文）
+- 重置回基线：删除该目录后重新解包原包，再执行 `./build.sh patch`
 
 ## KIF 补丁（`kernel/patches/kif/6.18/`）
 
@@ -72,14 +84,14 @@
 |---:|---|---:|---|
 | 1 | `cjktty-font-unifont-18.0.01.patch` | 12.4 MB | 上游根目录；16x16 字体数据（Unifont 18.0.01），并创建空的 `font_cjk_32x32.h` |
 | 2 | `cjktty-code-6.18.63.patch` | 30 KB | 上游 `v6.x/`；VT/fbcon CJK 渲染、选区、旋转适配，新增 `FONT_CJK*` Kconfig |
-| 3 | `cjktty-add-cjk32x32-font-data.patch` | 44.7 MB | 32x32 字体数据；采用 GPL-2.0 文件头旧版（来自 WORK 归档，与 WORK README 记录哈希一致；上游现为 OFL-1.1，避免 GPL 内核混入 OFL 数据） |
+| 3 | `cjktty-add-cjk32x32-font-data.patch` | 44.7 MB | 32x32 字体数据；采用 GPL-2.0 文件头旧版（上游现为 OFL-1.1，避免 GPL 内核混入 OFL 数据） |
 | 4 | `ozhtty-cjktty-font-header-bidi-fix.patch` | 2 KB | ozhtty 增补：去掉两个字体头注释里 4 个原始双向控制字符（U+200E 等），修复 GCC 15 `-Wbidi-chars` + `CONFIG_WERROR=y` 下的编译失败；仅改注释，不改字形数据 |
 | 5 | `ozhtty-console-printk-utf8.patch` | 5 KB | ozhtty 增补：`vt_console_print` 增加 UTF-8 解码，按 CJKTTY 单元表示写宽字符（首格 0xff / 次格 0xfe + Unicode 影子数组 `vc_uni_lines`）。**上游 cjktty 只改造了用户态 tty 写入路径，未处理 printk 控制台输出**，没有此补丁中文翻译在屏幕上会逐字节乱码 |
 
 补充说明：
 
 - 上游代码补丁基于 6.18.63 生成，在 6.18.71 上以 `--fuzz=0` 应用成功（仅行偏移：vt.c +2、fbcon.c +29 行等，无 reject）
-- 字体头补丁应用后已用 SHA256 校验（见上文 `kernel/patches/README` 与 WORK 记录）：`afb193cf…` / `c648ff21…`
+- 字体头补丁应用后的 SHA256（回归核对用）：`afb193cf…` / `c648ff21…`
 - 配置项：`CONFIG_FONT_CJK_16x16=y`、`CONFIG_FONT_CJK_32x32=y`（依赖 `FRAMEBUFFER_CONSOLE && VT_CONSOLE`），片段见 `kernel/configs/ozhtty.config`
 
 ## 一键应用补丁集
@@ -93,7 +105,7 @@ souce/scripts/apply-kernel-patches.sh souce/kernel/tree/linux-6.18.71
 KIF config → KIF builtin → console-printk UTF-8」顺序应用，全部 `--fuzz=0 --batch --forward`，
 最后把生成的 `i18n/src/ozhtty_i18n_table.inc` 复制到 `kernel/printk/ozhtty-i18n-table.inc`。
 
-## 翻译表（阶段二进行中 · 386 条）
+## 翻译表（阶段二进行中 · 387 条）
 
 - 术语表：`docs/terminology.md`（术语表先行，文档第 12 章）
 - 翻译目录：`i18n/po/ozhtty-zh_CN.po` —— 100 条，msgid 为内核原始格式模板（含 `%lu` 等），
@@ -205,23 +217,24 @@ busybox 横幅、shell 可用、串口 0 中文字符。实机测试要点：Tig
 MFD_INTEL_LPSS、I2C_HID_ACPI + HID_MULTITOUCH）、USER_NS（systemd 沙箱）、
 NF_TABLES（docker/iptables-nft）、ASUS_WMI/WIRELESS/INTEL_HID_EVENT。
 
-## 构建环境备注（宿主缺依赖时）
+## 构建环境
 
-宿主未装 `flex` / `bison` / `m4` / `libelf-dev`，目前从 WORK 的 mkosi 构建根借用
-（只读，不改 WORK）：
+完整依赖（Debian/Ubuntu 包名，其他发行版装同名包）：
+
+| 用途 | 包 |
+|---|---|
+| 编译内核 | `build-essential bc libncurses-dev libelf-dev libssl-dev flex bison libudev-dev dwarves zstd cpio kmod rsync` |
+| 测试 ISO | `busybox-static genisoimage mtools grub-pc-bin grub-efi-amd64-bin` |
+| deb 打包 | `dpkg-dev` |
+| qemu 验证 | `qemu-system-x86 ovmf socat` |
+
+另需 `patch` 与 `xz`（解包内核）。`./build.sh` 每一步都会先检查所需命令，缺什么直接报名字。
+
+翻译模块（`i18n/src`）始终树外构建，依赖已配置好的内核树
+（`./build.sh config` 即可，完整内核未编完时加 `KBUILD_MODPOST_WARN=1`）：
 
 ```bash
-BR=/home/z00/WORK/BUILD/cjktty-6.12.122/buildroot/out/buildroot
-export PATH=/tmp/ozhtty-tools:$PATH         # 软链 flex/bison/m4
-export BISON_PKGDATADIR=$BR/usr/share/bison M4=/tmp/ozhtty-tools/m4
-export CPATH=/tmp/ozhtty-tools/include      # gelf.h/libelf.h 拷贝
-export LIBRARY_PATH=/tmp/ozhtty-tools/lib LD_LIBRARY_PATH=/tmp/ozhtty-tools/lib
-```
-
-模块构建（树外，需先在内核树 `make defconfig` + `CONFIG_OZHTTY_KIF=y` + `make modules_prepare`）：
-
-```bash
-cd i18n/src && make KBUILD_MODPOST_WARN=1   # 内核未完整构建时加 KBUILD_MODPOST_WARN
+./build.sh lkm            # 或 make -C souce/i18n/src
 ```
 
 ## 阶段二进展（2026-12-25）

@@ -5,7 +5,8 @@
 
 - 内核锚定 [kernel.org 原版 6.18.71 LTS](https://kernel.org/)（6.18 分支维护至 2028-12），不背发行版私有补丁
 - qemu 端到端验证通过：**帧缓冲屏幕中文 / 串口日志全英文**，运行时可切换
-- 实体机测试进行中（详见下文「当前状态」）
+- 实体机验证通过：Ventoy 启动测试 ISO，在真实硬件上显示中文内核日志
+- 克隆后一条命令出可启动的测试 ISO（见「快速开始」）
 
 > **⚠️ AI 辅助生成声明 / AI-Assisted Disclaimer**
 >
@@ -55,16 +56,20 @@ echo 0 > /proc/sys/kernel/ozhtty_lang
 - [x] 阶段一：KIF 挂钩 + 内置表 100 条 + qemu 端到端验证（屏幕中文/串口英文）
 - [x] 运行时切换与 LKM 加载/卸载回退联动（qemu initramfs 实测）
 - [x] 容错加固：panic/Oops/中断强制英文 + 输出 UTF-8 校验（33/33 单测）
-- [x] 翻译表批次一/二：**284 条**，qemu 启动日志翻译命中率 **~79%**
-      （剩余为 ACPI 表转储、panic 回溯等按策略保留英文的内容）
-- [ ] 翻译表批次三~四：扩展至 500 条
-- [ ] 字形缺失兜底、systemd/locale 全链路验证
-- [ ] 实体机兼容性测试（NVMe/simpledrm/LUKS 等驱动已适配，触摸板等
-      defconfig 缺口修复中）
+- [x] 翻译表现有 **387 条**，qemu 启动日志翻译命中率 **81%**（按「状态感知优先」
+      策略只翻错误告警与系统里程碑，驱动探测细节保持英文；不设条数目标）
+- [x] 翻译表批次三/四错误专项：触摸板、NVMe、USB、ext4/XFS、i915、SCSI/ATA、
+      md/raid、网卡等故障告警
+- [x] 实体机 TTY 测试 ISO（Ventoy 引导）：真实硬件中文日志上屏；
+      defconfig 缺失的触摸板/网络命名空间等驱动已补入 config 片段
+- [x] 字形缺失兜底（扩展区字符显示占位块）
+- [ ] systemd/locale 全链路验证
+- [ ] deb 安装路线的实体机桌面验证（触摸板）
 
 ## 仓库结构
 
 ```
+build.sh                   一键构建（补丁 → 内核 → 翻译模块 → 测试 ISO）
 ozhtty/                    项目文档
 ├── ozhtty中文TTY汉化技术文档_V1.2.md   技术规格书
 └── guifan.md              开发规范
@@ -73,19 +78,52 @@ souce/                     源码根（详见 souce/README.md）
 ├── kernel/configs/        内核 config 片段
 ├── i18n/                  翻译模块（LKM）、PO 翻译表、生成器与单元测试
 ├── fonts/                 字体（16x16/32x32 点阵、回退方案）
-├── scripts/               补丁一键应用、deb 打包脚本
+├── scripts/               补丁应用、测试 ISO、deb 打包、qemu 验证脚本
 └── docs/                  术语表等开发文档
 ```
+
+## 快速开始
+
+本仓库和 cjktty-patches 一样只放补丁与脚本，**内核源码请自行下载**。
+
+```bash
+git clone https://github.com/oqing-linux/ozhtty.git && cd ozhtty
+
+# 依赖（Debian/Ubuntu；其他发行版装同名包）
+sudo apt install build-essential bc libncurses-dev libelf-dev libssl-dev \
+    flex bison libudev-dev dwarves zstd cpio kmod rsync patch \
+    busybox-static genisoimage mtools grub-pc-bin grub-efi-amd64-bin
+
+# 1. 自行下载 kernel.org 原版 6.18.71 并校验、解包
+wget https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.71.tar.xz
+echo "d11c81147c62c5e79497a5b21c53e157cc76ffca768b677f52d8433664896536  linux-6.18.71.tar.xz" | sha256sum -c
+tar xf linux-6.18.71.tar.xz -C souce/kernel/tree/
+
+# 2. 一条命令：打补丁 → 配置 → 编译内核 → 翻译模块 → 测试 ISO
+./build.sh
+```
+
+产物 `souce/kernel/tree/ozhtty-6.18.71-ttytest.iso`：拷进 Ventoy U 盘即可在实体机
+启动，不动硬盘，进入带中文内核日志的 busybox 测试 shell。
+
+其他目标：
+
+| 命令 | 产物 |
+|---|---|
+| `./build.sh test` | 翻译匹配器单元测试（不需要内核源码） |
+| `./build.sh deb` | `linux-image/headers/libc-dev` 三个 deb（独立版本名 `-ozhtty`） |
+| `./build.sh kernel` | 只编译内核 |
+| `souce/scripts/qemu-iso-test.sh [bios\|uefi]` | 无头启动 ISO 做冒烟验证（需 qemu + socat） |
+
+`./build.sh` 不会替你下载任何东西：源码树不在默认位置时直接报错并提示上面的步骤。
+选项：`JOBS=N` 并行度、`TREE=DIR` 源码树位置、`OUT=DIR` 产物目录。
 
 ## 开发者上手
 
 ```bash
-# 1. 从干净的 kernel.org 6.18.71 树开始，一键应用全套补丁
-souce/scripts/apply-kernel-patches.sh souce/kernel/tree/linux-6.18.71
-
-# 2. 合并 config 片段（CJK 字体、OZHTTY_KIF 等）
-./scripts/kconfig/merge_config.sh -m .config souce/kernel/configs/ozhtty.config
-make olddefconfig && make -j
+# 全流程由 build.sh 驱动，分步等价于：
+./build.sh patch    # 1. 应用全套补丁
+./build.sh config   # 2. defconfig + config 片段
 
 # 3. 翻译表工作流（改 souce/i18n/po/ozhtty-zh_CN.po 后）
 make -C souce/i18n/src table   # 占位符校验 + 重新生成内置表
