@@ -1,5 +1,7 @@
 # ozhtty —— Linux 内核中文 TTY 本地化
 
+**中文** | [English](README.en.md)
+
 **ozhtty**（oqing + zh + tty）为自研中文 TTY 支持补丁内核：让内核启动日志与字符终端
 真正显示中文，同时不污染日志管道、不牺牲安全性。
 
@@ -120,6 +122,13 @@ tar xf linux-6.18.71.tar.xz -C source/kernel/tree/
 
 产物 `source/kernel/tree/ozhtty-6.18.71-ttytest.iso`：拷进 Ventoy U 盘即可在实体机
 启动，不动硬盘，进入带中文内核日志的 busybox 测试 shell。
+
+> **关于内核配置**：`source/kernel/configs/ozhtty.config` 是在 x86_64 defconfig 基础上、
+> 为一台测试机（华硕 TigerLake-H 笔记本）补出来的**最小测试配置**，不是通用发行版内核
+> 配置。在其他机器上，触摸板、无线网卡、声卡等驱动很可能缺失。想在自己的机器上日常
+> 使用，应以发行版自带的内核配置为底，只合入 ozhtty 相关的几项（`CONFIG_OZHTTY_KIF`、
+> `CONFIG_OZHTTY_KIF_BUILTIN`、`CONFIG_FONT_CJK_16x16`、`CONFIG_FRAMEBUFFER_CONSOLE`
+> 及其依赖 `CONFIG_DRM_FBDEV_EMULATION`）。
 
 其他目标：
 
